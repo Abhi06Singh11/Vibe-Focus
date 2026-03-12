@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Target, Coffee, Brain, ChevronUp, ChevronDown } from "lucide-react";
+import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Brain, Coffee, ChevronUp, ChevronDown } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -101,10 +101,6 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         setMode('work');
         setRemaining(workMinutes * 60);
       }
-      
-      if (wakeLockRef.current && mode === 'break') {
-        // Optionally release wake lock during breaks
-      }
     }
     return () => clearInterval(interval);
   }, [isActive, remaining, sessions, mode, workMinutes, breakMinutes]);
@@ -132,10 +128,12 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       const newVal = Math.max(1, workMinutes + amount);
       setWorkMinutes(newVal);
       if (!isActive) setRemaining(newVal * 60);
+      else setRemaining(prev => Math.max(0, prev + (amount * 60)));
     } else {
       const newVal = Math.max(1, breakMinutes + amount);
       setBreakMinutes(newVal);
       if (!isActive) setRemaining(newVal * 60);
+      else setRemaining(prev => Math.max(0, prev + (amount * 60)));
     }
   };
 
@@ -209,7 +207,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
                 <Button variant="ghost" size="icon" onClick={() => adjustMinutes(-1)} className="rounded-full h-8 w-8 hover:bg-primary/10">
                   <ChevronDown className="h-4 w-4" />
                 </Button>
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">Adjust Duration</span>
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">Adjust Time</span>
                 <Button variant="ghost" size="icon" onClick={() => adjustMinutes(1)} className="rounded-full h-8 w-8 hover:bg-primary/10">
                   <ChevronUp className="h-4 w-4" />
                 </Button>
@@ -298,32 +296,50 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                  <DialogTitle className="font-headline text-2xl">Enter Focus Mode</DialogTitle>
+                  <DialogTitle className="font-headline text-2xl">Configure Session</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="space-y-2">
-                    <Label htmlFor="reason" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">What are you focusing on? (Optional)</Label>
+                    <Label htmlFor="reason" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Focus Goal (Optional)</Label>
                     <Input 
                       id="reason" 
-                      placeholder="e.g., Working on the project proposal" 
+                      placeholder="e.g., Finishing the design system" 
                       value={focusReason}
                       onChange={(e) => setFocusReason(e.target.value)}
                       className="h-12"
                       onKeyDown={(e) => e.key === 'Enter' && handleEnterFocus()}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Scheduled Break Duration</Label>
-                    <div className="flex gap-2">
-                        {[5, 10, 15].map(m => (
-                            <Button key={m} variant={breakMinutes === m ? 'default' : 'outline'} onClick={() => setBreakMinutes(m)} className="flex-1">
-                                {m}m
-                            </Button>
-                        ))}
+                  <div className="flex gap-4">
+                    <div className="flex-1 space-y-2">
+                      <Label className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Work (Min)</Label>
+                      <Input 
+                        type="number" 
+                        value={workMinutes} 
+                        onChange={(e) => {
+                          const val = parseInt(e.target.value) || 1;
+                          setWorkMinutes(val);
+                          if (mode === 'work') setRemaining(val * 60);
+                        }}
+                        className="h-10 font-bold"
+                      />
+                    </div>
+                    <div className="flex-1 space-y-2">
+                      <Label className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Break (Min)</Label>
+                      <Input 
+                        type="number" 
+                        value={breakMinutes} 
+                        onChange={(e) => {
+                          const val = parseInt(e.target.value) || 1;
+                          setBreakMinutes(val);
+                          if (mode === 'break') setRemaining(val * 60);
+                        }}
+                        className="h-10 font-bold"
+                      />
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Focus Mode will go full-screen and hide distractions. Notifications will be suppressed for this browser tab.
+                    Focus Mode enters full-screen. You can adjust time on the fly using the +/- buttons.
                   </p>
                 </div>
                 <DialogFooter>

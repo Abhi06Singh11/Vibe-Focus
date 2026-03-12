@@ -20,8 +20,7 @@ export default function Home() {
         }
         setIsFocusMode(true);
       } catch (err) {
-        console.error("Fullscreen error:", err);
-        setIsFocusMode(true); // Still enter focus mode UI-wise
+        setIsFocusMode(true); 
       }
     } else {
       if (document.exitFullscreen && document.fullscreenElement) {
@@ -43,8 +42,8 @@ export default function Home() {
   }, []);
 
   return (
-    <main className={`min-h-screen flex flex-col items-center px-4 md:px-8 lg:px-12 overflow-x-hidden transition-all duration-500 ${isFocusMode ? 'bg-background pt-0' : 'pt-4 md:pt-8 lg:pt-12'}`}>
-      <div className={`w-full max-w-2xl flex flex-col items-center flex-1 transition-all duration-500 ${isFocusMode ? 'justify-center gap-0' : 'gap-6 md:gap-8'}`}>
+    <main className={`min-h-screen flex flex-col items-center px-4 md:px-8 lg:px-12 transition-all duration-500 bg-background ${isFocusMode ? 'pt-0' : 'pt-4 md:pt-8 lg:pt-12'}`}>
+      <div className={`w-full max-w-2xl flex flex-col items-center flex-1 transition-all duration-500 ${isFocusMode ? 'justify-center' : 'gap-6 md:gap-8'}`}>
         
         {!isFocusMode && (
           <header className="w-full flex justify-between items-center bg-card/50 backdrop-blur-md p-4 rounded-2xl border shadow-sm animate-in fade-in slide-in-from-top-4 duration-500">
