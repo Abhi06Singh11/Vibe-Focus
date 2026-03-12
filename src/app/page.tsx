@@ -55,8 +55,8 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="pt-12 pb-24 text-center text-muted-foreground text-xs uppercase tracking-widest font-medium">
-        Designed for Deep Work &copy; {new Date().getFullYear()} Vibe Focus
+      <footer className="pt-8 pb-8 text-center text-muted-foreground text-xs uppercase tracking-widest font-medium">
+        &copy; {new Date().getFullYear()} mybestguide.in. All rights reserved.
       </footer>
 
       <CoffeeSupport />
