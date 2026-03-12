@@ -2,7 +2,6 @@ import { Clock } from "@/components/Clock";
 import { FocusTimer } from "@/components/FocusTimer";
 import { ThemeCustomizer } from "@/components/ThemeCustomizer";
 import { CoffeeSupport } from "@/components/CoffeeSupport";
-import { AIFocusPrompt } from "@/components/AIFocusPrompt";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Toaster } from "@/components/ui/toaster";
@@ -23,7 +22,7 @@ export default function Home() {
             <div className="text-center space-y-2">
               <h1 className="font-headline text-3xl font-bold tracking-tight text-primary">Vibe Focus</h1>
               <p className="text-muted-foreground text-sm max-w-xs mx-auto">
-                Fine-tune your concentration with AI-assisted sessions.
+                Fine-tune your concentration with tailored work sessions.
               </p>
             </div>
             
@@ -31,15 +30,13 @@ export default function Home() {
           </CardContent>
         </Card>
 
-        <AIFocusPrompt />
-
         <div className="w-full max-w-lg space-y-4">
           <h2 className="font-headline text-xl font-bold px-1">Common Questions</h2>
           <Accordion type="single" collapsible className="w-full bg-card/30 rounded-xl overflow-hidden">
             <AccordionItem value="item-1" className="border-b px-4">
               <AccordionTrigger className="hover:no-underline">How do I use this?</AccordionTrigger>
               <AccordionContent className="text-muted-foreground">
-                Set your target focus minutes, hit start, and let the timer guide your deep work session. Use the AI prompt for task inspiration if you're stuck.
+                Set your target focus minutes, hit start, and let the timer guide your deep work session. 
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-2" className="border-b px-4">
