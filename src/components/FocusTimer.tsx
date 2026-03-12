@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Target } from "lucide-react";
+import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Target, Coffee, Brain, ChevronUp, ChevronDown } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -20,8 +20,12 @@ interface FocusTimerProps {
   onToggleFocusMode: (reason?: string) => void;
 }
 
+type TimerMode = 'work' | 'break';
+
 export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) {
-  const [minutesInput, setMinutesInput] = useState(25);
+  const [workMinutes, setWorkMinutes] = useState(25);
+  const [breakMinutes, setBreakMinutes] = useState(5);
+  const [mode, setMode] = useState<TimerMode>('work');
   const [remaining, setRemaining] = useState(25 * 60);
   const [isActive, setIsActive] = useState(false);
   const [sessions, setSessions] = useState(0);
@@ -31,8 +35,8 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const wakeLockRef = useRef<any>(null);
 
-  const total = minutesInput * 60;
-  const progress = total > 0 ? (remaining / total) * 100 : 0;
+  const currentTotal = (mode === 'work' ? workMinutes : breakMinutes) * 60;
+  const progress = currentTotal > 0 ? (remaining / currentTotal) * 100 : 0;
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (progress / 100) * circumference;
@@ -72,13 +76,6 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         });
       }
     } catch (err: any) {
-      if (err.name === 'NotAllowedError') {
-        toast({
-          title: "Permission Disallowed",
-          description: "Wake Lock is disabled by browser policy.",
-          variant: "destructive"
-        });
-      }
       setIsWakeLocked(false);
     }
   };
@@ -91,29 +88,29 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       }, 1000);
     } else if (remaining === 0 && isActive) {
       setIsActive(false);
-      const newSessions = sessions + 1;
-      setSessions(newSessions);
-      localStorage.setItem("vibeFocusSessions", newSessions.toString());
-      toast({ title: "Time Up!", description: "Session complete! Take a break." });
       
-      if (wakeLockRef.current) {
-        wakeLockRef.current.release().then(() => {
-          wakeLockRef.current = null;
-          setIsWakeLocked(false);
-        }).catch(() => {
-          setIsWakeLocked(false);
-        });
+      if (mode === 'work') {
+        const newSessions = sessions + 1;
+        setSessions(newSessions);
+        localStorage.setItem("vibeFocusSessions", newSessions.toString());
+        toast({ title: "Work Session Over!", description: "Time for a scheduled break." });
+        setMode('break');
+        setRemaining(breakMinutes * 60);
+      } else {
+        toast({ title: "Break Over!", description: "Ready to focus again?" });
+        setMode('work');
+        setRemaining(workMinutes * 60);
       }
-
-      if (isFocusMode) {
-        handleExitFocus();
+      
+      if (wakeLockRef.current && mode === 'break') {
+        // Optionally release wake lock during breaks
       }
     }
     return () => clearInterval(interval);
-  }, [isActive, remaining, sessions, isFocusMode]);
+  }, [isActive, remaining, sessions, mode, workMinutes, breakMinutes]);
 
   const handleStart = () => {
-    if (remaining === 0) setRemaining(minutesInput * 60);
+    if (remaining === 0) setRemaining(currentTotal);
     setIsActive(true);
   };
 
@@ -121,7 +118,25 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
 
   const handleReset = () => {
     setIsActive(false);
-    setRemaining(minutesInput * 60);
+    setRemaining(currentTotal);
+  };
+
+  const handleSwitchMode = (newMode: TimerMode) => {
+    setIsActive(false);
+    setMode(newMode);
+    setRemaining((newMode === 'work' ? workMinutes : breakMinutes) * 60);
+  };
+
+  const adjustMinutes = (amount: number) => {
+    if (mode === 'work') {
+      const newVal = Math.max(1, workMinutes + amount);
+      setWorkMinutes(newVal);
+      if (!isActive) setRemaining(newVal * 60);
+    } else {
+      const newVal = Math.max(1, breakMinutes + amount);
+      setBreakMinutes(newVal);
+      if (!isActive) setRemaining(newVal * 60);
+    }
   };
 
   const handleEnterFocus = () => {
@@ -144,46 +159,67 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   };
 
   return (
-    <div className={`flex flex-col items-center gap-8 w-full ${isFocusMode ? 'py-12' : ''}`}>
-      {isFocusMode && activeReason && (
-        <div className="flex flex-col items-center gap-2 animate-in fade-in slide-in-from-top-4 duration-500">
-          <Target className="h-8 w-8 text-primary opacity-50" />
-          <h2 className="text-xl font-bold text-primary/80 tracking-tight text-center max-w-md">
-            Focusing on: {activeReason}
-          </h2>
+    <div className={`flex flex-col items-center gap-8 w-full ${isFocusMode ? 'py-12 h-full justify-center' : ''}`}>
+      
+      {isFocusMode && (
+        <div className="flex flex-col items-center gap-4 animate-in fade-in slide-in-from-top-4 duration-700">
+          <div className="flex items-center gap-3 px-6 py-2 rounded-full bg-primary/10 border border-primary/20">
+            {mode === 'work' ? <Brain className="h-5 w-5 text-primary" /> : <Coffee className="h-5 w-5 text-secondary" />}
+            <span className="font-bold uppercase tracking-widest text-xs text-primary">
+              {mode === 'work' ? 'Focus Session' : 'Break Time'}
+            </span>
+          </div>
+          {mode === 'work' && activeReason && (
+            <h2 className="text-xl font-bold text-foreground/80 tracking-tight text-center max-w-md">
+              "{activeReason}"
+            </h2>
+          )}
         </div>
       )}
 
       <div className="relative flex items-center justify-center">
-        <svg className={`${isFocusMode ? 'w-80 h-80' : 'w-64 h-64'} -rotate-90 transition-all duration-500`}>
+        <svg className={`${isFocusMode ? 'w-96 h-96' : 'w-64 h-64'} -rotate-90 transition-all duration-700`}>
           <circle
-            cx={isFocusMode ? "160" : "128"}
-            cy={isFocusMode ? "160" : "128"}
-            r={radius * 2}
+            cx={isFocusMode ? "192" : "128"}
+            cy={isFocusMode ? "192" : "128"}
+            r={isFocusMode ? radius * 3 : radius * 2}
             stroke="currentColor"
-            strokeWidth="8"
+            strokeWidth={isFocusMode ? "6" : "8"}
             fill="transparent"
-            className="text-muted"
+            className="text-muted/30"
           />
           <circle
-            cx={isFocusMode ? "160" : "128"}
-            cy={isFocusMode ? "160" : "128"}
-            r={radius * 2}
+            cx={isFocusMode ? "192" : "128"}
+            cy={isFocusMode ? "192" : "128"}
+            r={isFocusMode ? radius * 3 : radius * 2}
             stroke="currentColor"
-            strokeWidth="8"
+            strokeWidth={isFocusMode ? "6" : "8"}
             fill="transparent"
-            strokeDasharray={circumference * 2}
-            style={{ strokeDashoffset: strokeDashoffset * 2 }}
-            className="text-primary transition-all duration-300 ease-linear"
+            strokeDasharray={circumference * (isFocusMode ? 3 : 2)}
+            style={{ strokeDashoffset: strokeDashoffset * (isFocusMode ? 3 : 2) }}
+            className={`${mode === 'work' ? 'text-primary' : 'text-secondary'} transition-all duration-300 ease-linear`}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-          <span className={`font-headline ${isFocusMode ? 'text-7xl' : 'text-5xl'} font-bold tabular-nums transition-all`}>
+          <span className={`font-headline ${isFocusMode ? 'text-8xl' : 'text-5xl'} font-bold tabular-nums transition-all`}>
             {formatTime(remaining)}
           </span>
-          <span className="text-sm text-muted-foreground uppercase tracking-widest font-bold opacity-50">
-            Remaining
-          </span>
+          {isFocusMode && (
+             <div className="flex items-center gap-4 mt-4 animate-in fade-in slide-in-from-bottom-2">
+                <Button variant="ghost" size="icon" onClick={() => adjustMinutes(-1)} className="rounded-full h-8 w-8 hover:bg-primary/10">
+                  <ChevronDown className="h-4 w-4" />
+                </Button>
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">Adjust Duration</span>
+                <Button variant="ghost" size="icon" onClick={() => adjustMinutes(1)} className="rounded-full h-8 w-8 hover:bg-primary/10">
+                  <ChevronUp className="h-4 w-4" />
+                </Button>
+             </div>
+          )}
+          {!isFocusMode && (
+            <span className="text-sm text-muted-foreground uppercase tracking-widest font-bold opacity-50">
+              Remaining
+            </span>
+          )}
         </div>
       </div>
 
@@ -194,12 +230,12 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
               <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider ml-1">Focus Minutes</label>
               <Input
                 type="number"
-                value={minutesInput}
+                value={workMinutes}
                 onChange={(e) => {
                   const val = parseInt(e.target.value);
                   if (isNaN(val)) return;
-                  setMinutesInput(val);
-                  if (!isActive) setRemaining(val * 60);
+                  setWorkMinutes(val);
+                  if (!isActive && mode === 'work') setRemaining(val * 60);
                 }}
                 min={1}
                 max={180}
@@ -233,6 +269,25 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
           </Button>
         </div>
 
+        {isFocusMode && (
+           <div className="flex gap-2 w-full max-w-sm">
+              <Button 
+                variant={mode === 'work' ? 'default' : 'outline'} 
+                onClick={() => handleSwitchMode('work')}
+                className="flex-1 rounded-xl h-12"
+              >
+                Focus
+              </Button>
+              <Button 
+                variant={mode === 'break' ? 'default' : 'outline'} 
+                onClick={() => handleSwitchMode('break')}
+                className="flex-1 rounded-xl h-12"
+              >
+                Break
+              </Button>
+           </div>
+        )}
+
         <div className="flex flex-col gap-3 w-full max-w-sm">
           {!isFocusMode ? (
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -256,6 +311,16 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
                       className="h-12"
                       onKeyDown={(e) => e.key === 'Enter' && handleEnterFocus()}
                     />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Scheduled Break Duration</Label>
+                    <div className="flex gap-2">
+                        {[5, 10, 15].map(m => (
+                            <Button key={m} variant={breakMinutes === m ? 'default' : 'outline'} onClick={() => setBreakMinutes(m)} className="flex-1">
+                                {m}m
+                            </Button>
+                        ))}
+                    </div>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Focus Mode will go full-screen and hide distractions. Notifications will be suppressed for this browser tab.
