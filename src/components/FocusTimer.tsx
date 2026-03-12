@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Play, Pause, RotateCcw, Monitor, MonitorOff } from "lucide-react";
@@ -26,8 +26,12 @@ export function FocusTimer() {
   }, []);
 
   const toggleWakeLock = async () => {
-    if (!('wakeLock' in navigator)) {
-      toast({ title: "Not Supported", description: "Wake Lock API is not supported in this browser.", variant: "destructive" });
+    if (typeof window === 'undefined' || !('wakeLock' in navigator)) {
+      toast({
+        title: "Not Supported",
+        description: "Wake Lock API is not supported in this browser.",
+        variant: "destructive"
+      });
       return;
     }
 
@@ -35,17 +39,36 @@ export function FocusTimer() {
       if (!isWakeLocked) {
         wakeLockRef.current = await (navigator as any).wakeLock.request('screen');
         setIsWakeLocked(true);
-        toast({ title: "Wake Lock ON", description: "Screen will stay awake during focus session." });
+        toast({
+          title: "Wake Lock ON",
+          description: "Screen will stay awake during focus session."
+        });
       } else {
         if (wakeLockRef.current) {
           await wakeLockRef.current.release();
           wakeLockRef.current = null;
         }
         setIsWakeLocked(false);
-        toast({ title: "Wake Lock OFF", description: "Screen will sleep normally." });
+        toast({
+          title: "Wake Lock OFF",
+          description: "Screen will sleep normally."
+        });
       }
     } catch (err: any) {
-      console.error(`${err.name}, ${err.message}`);
+      if (err.name === 'NotAllowedError') {
+        toast({
+          title: "Permission Disallowed",
+          description: "Wake Lock is disabled by your browser's security policy or environment.",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Wake Lock Error",
+          description: "Could not activate Screen Wake Lock.",
+          variant: "destructive"
+        });
+      }
+      setIsWakeLocked(false);
     }
   };
 
@@ -61,9 +84,12 @@ export function FocusTimer() {
       setSessions(newSessions);
       localStorage.setItem("vibeFocusSessions", newSessions.toString());
       toast({ title: "Time Up!", description: "Session complete! Take a break." });
+      
       if (wakeLockRef.current) {
         wakeLockRef.current.release().then(() => {
           wakeLockRef.current = null;
+          setIsWakeLocked(false);
+        }).catch(() => {
           setIsWakeLocked(false);
         });
       }
@@ -124,8 +150,8 @@ export function FocusTimer() {
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-4 w-full max-w-sm">
-        <div className="flex items-center gap-4 w-full">
+      <div className="flex flex-col items-center gap-4 w-full max-sm:px-4">
+        <div className="flex items-center gap-4 w-full max-w-sm">
           <div className="flex-1">
             <label className="text-xs font-semibold text-muted-foreground uppercase ml-1">Focus Minutes</label>
             <Input
@@ -133,6 +159,7 @@ export function FocusTimer() {
               value={minutesInput}
               onChange={(e) => {
                 const val = parseInt(e.target.value);
+                if (isNaN(val)) return;
                 setMinutesInput(val);
                 if (!isActive) setRemaining(val * 60);
               }}
@@ -142,7 +169,7 @@ export function FocusTimer() {
             />
           </div>
           <Button
-            variant={isWakeLocked ? "default" : "outline"}
+            variant={isWakeLocked ? "secondary" : "outline"}
             size="icon"
             className="mt-5 shrink-0"
             onClick={toggleWakeLock}
@@ -152,7 +179,7 @@ export function FocusTimer() {
           </Button>
         </div>
 
-        <div className="flex items-center gap-2 w-full">
+        <div className="flex items-center gap-2 w-full max-w-sm">
           {!isActive ? (
             <Button onClick={handleStart} className="flex-1 py-6 text-lg" variant="default">
               <Play className="mr-2 h-5 w-5" /> Start
