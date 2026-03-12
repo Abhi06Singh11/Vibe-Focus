@@ -3,15 +3,32 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Play, Pause, RotateCcw, Monitor, MonitorOff } from "lucide-react";
+import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Target } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
-export function FocusTimer() {
+interface FocusTimerProps {
+  isFocusMode: boolean;
+  onToggleFocusMode: (reason?: string) => void;
+}
+
+export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) {
   const [minutesInput, setMinutesInput] = useState(25);
   const [remaining, setRemaining] = useState(25 * 60);
   const [isActive, setIsActive] = useState(false);
   const [sessions, setSessions] = useState(0);
   const [isWakeLocked, setIsWakeLocked] = useState(false);
+  const [focusReason, setFocusReason] = useState("");
+  const [activeReason, setActiveReason] = useState<string | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const wakeLockRef = useRef<any>(null);
 
   const total = minutesInput * 60;
@@ -58,13 +75,7 @@ export function FocusTimer() {
       if (err.name === 'NotAllowedError') {
         toast({
           title: "Permission Disallowed",
-          description: "Wake Lock is disabled by your browser's security policy or environment.",
-          variant: "destructive"
-        });
-      } else {
-        toast({
-          title: "Wake Lock Error",
-          description: "Could not activate Screen Wake Lock.",
+          description: "Wake Lock is disabled by browser policy.",
           variant: "destructive"
         });
       }
@@ -93,9 +104,13 @@ export function FocusTimer() {
           setIsWakeLocked(false);
         });
       }
+
+      if (isFocusMode) {
+        handleExitFocus();
+      }
     }
     return () => clearInterval(interval);
-  }, [isActive, remaining, sessions]);
+  }, [isActive, remaining, sessions, isFocusMode]);
 
   const handleStart = () => {
     if (remaining === 0) setRemaining(minutesInput * 60);
@@ -109,6 +124,19 @@ export function FocusTimer() {
     setRemaining(minutesInput * 60);
   };
 
+  const handleEnterFocus = () => {
+    setActiveReason(focusReason || "Deep Work Session");
+    onToggleFocusMode(focusReason);
+    setIsDialogOpen(false);
+    setFocusReason("");
+    if (!isActive) handleStart();
+  };
+
+  const handleExitFocus = () => {
+    onToggleFocusMode();
+    setActiveReason(null);
+  };
+
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
@@ -116,12 +144,21 @@ export function FocusTimer() {
   };
 
   return (
-    <div className="flex flex-col items-center gap-8 w-full">
+    <div className={`flex flex-col items-center gap-8 w-full ${isFocusMode ? 'py-12' : ''}`}>
+      {isFocusMode && activeReason && (
+        <div className="flex flex-col items-center gap-2 animate-in fade-in slide-in-from-top-4 duration-500">
+          <Target className="h-8 w-8 text-primary opacity-50" />
+          <h2 className="text-xl font-bold text-primary/80 tracking-tight text-center max-w-md">
+            Focusing on: {activeReason}
+          </h2>
+        </div>
+      )}
+
       <div className="relative flex items-center justify-center">
-        <svg className="w-64 h-64 -rotate-90">
+        <svg className={`${isFocusMode ? 'w-80 h-80' : 'w-64 h-64'} -rotate-90 transition-all duration-500`}>
           <circle
-            cx="128"
-            cy="128"
+            cx={isFocusMode ? "160" : "128"}
+            cy={isFocusMode ? "160" : "128"}
             r={radius * 2}
             stroke="currentColor"
             strokeWidth="8"
@@ -129,8 +166,8 @@ export function FocusTimer() {
             className="text-muted"
           />
           <circle
-            cx="128"
-            cy="128"
+            cx={isFocusMode ? "160" : "128"}
+            cy={isFocusMode ? "160" : "128"}
             r={radius * 2}
             stroke="currentColor"
             strokeWidth="8"
@@ -141,61 +178,105 @@ export function FocusTimer() {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-          <span className="font-headline text-5xl font-bold tabular-nums">
+          <span className={`font-headline ${isFocusMode ? 'text-7xl' : 'text-5xl'} font-bold tabular-nums transition-all`}>
             {formatTime(remaining)}
           </span>
-          <span className="text-sm text-muted-foreground uppercase tracking-wider font-medium">
+          <span className="text-sm text-muted-foreground uppercase tracking-widest font-bold opacity-50">
             Remaining
           </span>
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-4 w-full max-sm:px-4">
-        <div className="flex items-center gap-4 w-full max-w-sm">
-          <div className="flex-1">
-            <label className="text-xs font-semibold text-muted-foreground uppercase ml-1">Focus Minutes</label>
-            <Input
-              type="number"
-              value={minutesInput}
-              onChange={(e) => {
-                const val = parseInt(e.target.value);
-                if (isNaN(val)) return;
-                setMinutesInput(val);
-                if (!isActive) setRemaining(val * 60);
-              }}
-              min={1}
-              max={180}
-              className="mt-1"
-            />
+      <div className="flex flex-col items-center gap-6 w-full max-sm:px-4">
+        {!isFocusMode && (
+          <div className="flex items-center gap-4 w-full max-w-sm">
+            <div className="flex-1">
+              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider ml-1">Focus Minutes</label>
+              <Input
+                type="number"
+                value={minutesInput}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value);
+                  if (isNaN(val)) return;
+                  setMinutesInput(val);
+                  if (!isActive) setRemaining(val * 60);
+                }}
+                min={1}
+                max={180}
+                className="mt-1 h-12 text-lg font-bold"
+              />
+            </div>
+            <Button
+              variant={isWakeLocked ? "secondary" : "outline"}
+              size="icon"
+              className="mt-5 shrink-0 h-12 w-12 rounded-xl"
+              onClick={toggleWakeLock}
+              title="Keep screen awake"
+            >
+              {isWakeLocked ? <Monitor className="h-5 w-5" /> : <MonitorOff className="h-5 w-5" />}
+            </Button>
           </div>
-          <Button
-            variant={isWakeLocked ? "secondary" : "outline"}
-            size="icon"
-            className="mt-5 shrink-0"
-            onClick={toggleWakeLock}
-            title="Keep screen awake"
-          >
-            {isWakeLocked ? <Monitor className="h-4 w-4" /> : <MonitorOff className="h-4 w-4" />}
-          </Button>
-        </div>
+        )}
 
         <div className="flex items-center gap-2 w-full max-w-sm">
           {!isActive ? (
-            <Button onClick={handleStart} className="flex-1 py-6 text-lg" variant="default">
-              <Play className="mr-2 h-5 w-5" /> Start
+            <Button onClick={handleStart} className="flex-1 py-7 text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all" variant="default">
+              <Play className="mr-2 h-6 w-6" /> Start
             </Button>
           ) : (
-            <Button onClick={handlePause} className="flex-1 py-6 text-lg" variant="secondary">
-              <Pause className="mr-2 h-5 w-5" /> Pause
+            <Button onClick={handlePause} className="flex-1 py-7 text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all" variant="secondary">
+              <Pause className="mr-2 h-6 w-6" /> Pause
             </Button>
           )}
-          <Button onClick={handleReset} variant="outline" size="icon" className="h-12 w-12 shrink-0">
-            <RotateCcw className="h-5 w-5" />
+          <Button onClick={handleReset} variant="outline" size="icon" className="h-14 w-14 shrink-0 rounded-2xl">
+            <RotateCcw className="h-6 w-6" />
           </Button>
         </div>
 
-        <div className="text-sm font-medium text-muted-foreground mt-2 bg-muted/50 px-4 py-2 rounded-full">
-          Completed Today: <span className="text-primary font-bold">{sessions}</span>
+        <div className="flex flex-col gap-3 w-full max-w-sm">
+          {!isFocusMode ? (
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="w-full py-6 rounded-2xl border-primary/20 hover:bg-primary/5 group">
+                  <Maximize className="mr-2 h-5 w-5 text-primary group-hover:scale-110 transition-transform" /> Enter Focus Mode
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle className="font-headline text-2xl">Enter Focus Mode</DialogTitle>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="reason" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">What are you focusing on? (Optional)</Label>
+                    <Input 
+                      id="reason" 
+                      placeholder="e.g., Working on the project proposal" 
+                      value={focusReason}
+                      onChange={(e) => setFocusReason(e.target.value)}
+                      className="h-12"
+                      onKeyDown={(e) => e.key === 'Enter' && handleEnterFocus()}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Focus Mode will go full-screen and hide distractions. Notifications will be suppressed for this browser tab.
+                  </p>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleEnterFocus} className="w-full py-6 text-lg rounded-xl">
+                    Start Focused Session
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          ) : (
+            <Button onClick={handleExitFocus} variant="ghost" className="w-full text-muted-foreground hover:text-foreground">
+              Exit Focus Mode
+            </Button>
+          )}
+        </div>
+
+        <div className="text-[10px] font-bold text-muted-foreground mt-2 bg-muted/50 px-6 py-2 rounded-full uppercase tracking-widest">
+          Sessions Completed: <span className="text-primary">{sessions}</span>
         </div>
       </div>
     </div>
