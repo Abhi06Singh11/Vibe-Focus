@@ -8,7 +8,7 @@ import { Toaster } from "@/components/ui/toaster";
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center p-4 md:p-8 lg:p-12 space-y-8">
+    <main className="min-h-screen flex flex-col items-center px-4 pt-4 pb-0 md:px-8 md:pt-8 md:pb-0 lg:px-12 lg:pt-12 lg:pb-0 space-y-8">
       <header className="w-full max-w-2xl flex justify-between items-center bg-card/50 backdrop-blur-md p-4 rounded-2xl border shadow-sm">
         <Clock />
         <div className="flex gap-2">
@@ -16,7 +16,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="w-full max-w-2xl flex flex-col items-center gap-8">
+      <section className="w-full max-w-2xl flex flex-col items-center gap-8 flex-1">
         <Card className="w-full overflow-hidden border-none shadow-2xl bg-card">
           <CardContent className="p-8 md:p-12 flex flex-col items-center gap-10">
             <div className="text-center space-y-2">
@@ -55,8 +55,8 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="pt-8 pb-8 text-center text-muted-foreground text-xs uppercase tracking-widest font-medium">
-        &copy; {new Date().getFullYear()} mybestguide.in. All rights reserved.
+      <footer className="w-full py-6 mt-auto text-center text-muted-foreground text-[10px] uppercase tracking-widest font-medium">
+        &copy; 2026 MYBESTGUIDE.IN. ALL RIGHTS RESERVED.
       </footer>
 
       <CoffeeSupport />
