@@ -10,19 +10,19 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Palette, Check } from "lucide-react";
+import { Settings as SettingsIcon, Moon, Sun, RotateCcw } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export interface Preferences {
   soundAtEnd: boolean;
   soundLast10: boolean;
   countUp: boolean;
   showNotifications: boolean;
-  // Theme Colors (Hex values)
   primaryColor: string;
   bgColor: string;
   textColor: string;
@@ -63,8 +63,9 @@ const PRESET_THEMES = [
   }
 ];
 
-// Helper to convert hex to HSL for ShadCN
 function hexToHSL(hex: string): string {
+  if (!hex || typeof hex !== 'string') return "0 0% 0%";
+  
   let r = 0, g = 0, b = 0;
   if (hex.length === 4) {
     r = parseInt(hex[1] + hex[1], 16);
@@ -100,29 +101,44 @@ export function Settings() {
 
   const applyTheme = useCallback((p: Preferences) => {
     const root = document.documentElement;
-    root.style.setProperty("--primary", hexToHSL(p.primaryColor));
-    root.style.setProperty("--background", hexToHSL(p.bgColor));
-    root.style.setProperty("--foreground", hexToHSL(p.textColor));
-    root.style.setProperty("--accent", hexToHSL(p.accentColor));
-    root.style.setProperty("--card", hexToHSL(p.bgColor));
-    root.style.setProperty("--card-foreground", hexToHSL(p.textColor));
-    root.style.setProperty("--popover", hexToHSL(p.bgColor));
-    root.style.setProperty("--popover-foreground", hexToHSL(p.textColor));
-    root.style.setProperty("--secondary", hexToHSL(p.accentColor));
-    root.style.setProperty("--secondary-foreground", hexToHSL(p.textColor));
-    root.style.setProperty("--muted", hexToHSL(p.accentColor));
-    root.style.setProperty("--muted-foreground", hexToHSL(p.textColor));
-    root.style.setProperty("--border", hexToHSL(p.accentColor));
-    root.style.setProperty("--input", hexToHSL(p.accentColor));
-    root.style.setProperty("--ring", hexToHSL(p.primaryColor));
+    if (p.primaryColor) root.style.setProperty("--primary", hexToHSL(p.primaryColor));
+    if (p.bgColor) root.style.setProperty("--background", hexToHSL(p.bgColor));
+    if (p.textColor) root.style.setProperty("--foreground", hexToHSL(p.textColor));
+    if (p.accentColor) root.style.setProperty("--accent", hexToHSL(p.accentColor));
+    
+    // Update dependent variables
+    if (p.bgColor) {
+      root.style.setProperty("--card", hexToHSL(p.bgColor));
+      root.style.setProperty("--popover", hexToHSL(p.bgColor));
+    }
+    if (p.textColor) {
+      root.style.setProperty("--card-foreground", hexToHSL(p.textColor));
+      root.style.setProperty("--popover-foreground", hexToHSL(p.textColor));
+      root.style.setProperty("--secondary-foreground", hexToHSL(p.textColor));
+      root.style.setProperty("--muted-foreground", hexToHSL(p.textColor));
+    }
+    if (p.accentColor) {
+      root.style.setProperty("--secondary", hexToHSL(p.accentColor));
+      root.style.setProperty("--muted", hexToHSL(p.accentColor));
+      root.style.setProperty("--border", hexToHSL(p.accentColor));
+      root.style.setProperty("--input", hexToHSL(p.accentColor));
+    }
+    if (p.primaryColor) {
+      root.style.setProperty("--ring", hexToHSL(p.primaryColor));
+    }
   }, []);
 
   useEffect(() => {
     const savedPrefs = localStorage.getItem("vibeFocusPrefs");
     if (savedPrefs) {
-      const parsed = JSON.parse(savedPrefs);
-      setPrefs(parsed);
-      applyTheme(parsed);
+      try {
+        const parsed = JSON.parse(savedPrefs);
+        const merged = { ...DEFAULT_PREFS, ...parsed };
+        setPrefs(merged);
+        applyTheme(merged);
+      } catch (e) {
+        console.error("Failed to parse prefs", e);
+      }
     }
 
     const theme = localStorage.getItem('theme');
@@ -143,7 +159,6 @@ export function Settings() {
       }
     }
 
-    // If it's a color property, apply it instantly
     if (['primaryColor', 'bgColor', 'textColor', 'accentColor'].includes(key)) {
       applyTheme(newPrefs);
     }
@@ -281,12 +296,12 @@ export function Settings() {
                       <div className="flex gap-2">
                         <Input 
                           type="color" 
-                          value={prefs.primaryColor} 
+                          value={prefs.primaryColor || DEFAULT_PREFS.primaryColor} 
                           onChange={(e) => updatePref('primaryColor', e.target.value)}
                           className="w-10 h-10 p-1 rounded-lg bg-muted border-none cursor-pointer"
                         />
                         <Input 
-                          value={prefs.primaryColor} 
+                          value={prefs.primaryColor || DEFAULT_PREFS.primaryColor} 
                           onChange={(e) => updatePref('primaryColor', e.target.value)}
                           className="flex-1 font-mono text-xs font-bold uppercase"
                         />
@@ -297,12 +312,12 @@ export function Settings() {
                       <div className="flex gap-2">
                         <Input 
                           type="color" 
-                          value={prefs.bgColor} 
+                          value={prefs.bgColor || DEFAULT_PREFS.bgColor} 
                           onChange={(e) => updatePref('bgColor', e.target.value)}
                           className="w-10 h-10 p-1 rounded-lg bg-muted border-none cursor-pointer"
                         />
                         <Input 
-                          value={prefs.bgColor} 
+                          value={prefs.bgColor || DEFAULT_PREFS.bgColor} 
                           onChange={(e) => updatePref('bgColor', e.target.value)}
                           className="flex-1 font-mono text-xs font-bold uppercase"
                         />
@@ -313,12 +328,12 @@ export function Settings() {
                       <div className="flex gap-2">
                         <Input 
                           type="color" 
-                          value={prefs.textColor} 
+                          value={prefs.textColor || DEFAULT_PREFS.textColor} 
                           onChange={(e) => updatePref('textColor', e.target.value)}
                           className="w-10 h-10 p-1 rounded-lg bg-muted border-none cursor-pointer"
                         />
                         <Input 
-                          value={prefs.textColor} 
+                          value={prefs.textColor || DEFAULT_PREFS.textColor} 
                           onChange={(e) => updatePref('textColor', e.target.value)}
                           className="flex-1 font-mono text-xs font-bold uppercase"
                         />
@@ -329,12 +344,12 @@ export function Settings() {
                       <div className="flex gap-2">
                         <Input 
                           type="color" 
-                          value={prefs.accentColor} 
+                          value={prefs.accentColor || DEFAULT_PREFS.accentColor} 
                           onChange={(e) => updatePref('accentColor', e.target.value)}
                           className="w-10 h-10 p-1 rounded-lg bg-muted border-none cursor-pointer"
                         />
                         <Input 
-                          value={prefs.accentColor} 
+                          value={prefs.accentColor || DEFAULT_PREFS.accentColor} 
                           onChange={(e) => updatePref('accentColor', e.target.value)}
                           className="flex-1 font-mono text-xs font-bold uppercase"
                         />
@@ -359,8 +374,4 @@ export function Settings() {
       </Dialog>
     </div>
   );
-}
-
-function ScrollArea({ children, className }: { children: React.ReactNode, className?: string }) {
-  return <div className={`overflow-y-auto ${className}`}>{children}</div>;
 }
