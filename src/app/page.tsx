@@ -1,10 +1,9 @@
-
 "use client"
 
 import { useState, useEffect } from "react";
 import { Clock } from "@/components/Clock";
 import { FocusTimer } from "@/components/FocusTimer";
-import { ThemeCustomizer } from "@/components/ThemeCustomizer";
+import { Settings } from "@/components/Settings";
 import { CoffeeSupport } from "@/components/CoffeeSupport";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Toaster } from "@/components/ui/toaster";
@@ -51,9 +50,7 @@ export default function Home() {
           {!isFocusMode && (
             <header className="w-full flex justify-between items-center animate-in fade-in slide-in-from-top-4 duration-700">
               <Clock />
-              <div className="flex items-center gap-2">
-                <ThemeCustomizer />
-              </div>
+              <Settings />
             </header>
           )}
 
