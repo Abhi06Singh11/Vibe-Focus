@@ -11,6 +11,19 @@ import { Toaster } from "@/components/ui/toaster";
 
 export default function Home() {
   const [isFocusMode, setIsFocusMode] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setIsFocusMode(false);
+      }
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
 
   const toggleFocusMode = async () => {
     if (!isFocusMode) {
@@ -29,17 +42,6 @@ export default function Home() {
       setIsFocusMode(false);
     }
   };
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      if (!document.fullscreenElement) {
-        setIsFocusMode(false);
-      }
-    };
-
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
-  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-background selection:bg-primary/20 transition-colors duration-300">
@@ -92,7 +94,7 @@ export default function Home() {
       {!isFocusMode && (
         <footer className="w-full py-6 text-center mt-auto border-t bg-card/5">
           <p className="text-muted-foreground text-[10px] uppercase tracking-[0.3em] font-black">
-            &copy; {new Date().getFullYear()} MYBESTGUIDE.IN. ALL RIGHTS RESERVED.
+            &copy; {mounted ? new Date().getFullYear() : "2025"} MYBESTGUIDE.IN. ALL RIGHTS RESERVED.
           </p>
         </footer>
       )}
