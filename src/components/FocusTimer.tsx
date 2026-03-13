@@ -51,8 +51,11 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
     if (savedPrefs) prefsRef.current = JSON.parse(savedPrefs);
   }, []);
 
-  const playBeep = useCallback((freq = 440) => {
+  const playNotificationSound = useCallback((freq = 440) => {
     try {
+      const prefs = prefsRef.current;
+      if (!prefs || !prefs.soundAtEnd) return;
+
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       const oscillator = audioContext.createOscillator();
       const gainNode = audioContext.createGain();
@@ -61,14 +64,16 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       gainNode.connect(audioContext.destination);
 
       oscillator.frequency.value = freq;
-      oscillator.type = "sine";
+      oscillator.type = prefs.notificationTone || "sine";
+
+      const volume = (prefs.notificationVolume || 50) / 100;
 
       gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-      gainNode.gain.linearRampToValueAtTime(0.1, audioContext.currentTime + 0.01);
-      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.1);
+      gainNode.gain.linearRampToValueAtTime(0.1 * volume, audioContext.currentTime + 0.01);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.5);
 
       oscillator.start(audioContext.currentTime);
-      oscillator.stop(audioContext.currentTime + 0.1);
+      oscillator.stop(audioContext.currentTime + 0.5);
     } catch (e) {
       console.warn("Audio Context error", e);
     }
@@ -126,6 +131,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       if (isLoopMode && (totalElapsedFocus + (workMinutes * 60)) >= (totalGoalMinutes * 60)) {
         setIsActive(false);
         toast({ title: "Goal Achieved!", description: "Total focus duration completed." });
+        playNotificationSound(1046.50); // High C
         return;
       }
 
@@ -133,17 +139,15 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       showNotification("Time to take a break.");
       setMode('break');
       setRemaining(breakMinutes * 60);
+      playNotificationSound(880); // A5
     } else {
       toast({ title: "Break Finished!", description: "Ready to work?" });
       showNotification("Break finished! Ready to focus?");
       setMode('work');
       setRemaining(workMinutes * 60);
+      playNotificationSound(1318.51); // E6
     }
-    
-    if (prefsRef.current?.soundAtEnd) {
-      playBeep(880);
-    }
-  }, [mode, sessions, isLoopMode, workMinutes, breakMinutes, totalElapsedFocus, totalGoalMinutes, playBeep, showNotification]);
+  }, [mode, sessions, isLoopMode, workMinutes, breakMinutes, totalElapsedFocus, totalGoalMinutes, playNotificationSound, showNotification]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -155,13 +159,14 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
           if (remaining > 0) {
             setRemaining(prev => prev - 1);
             if (remaining <= 10 && remaining > 1 && prefsRef.current?.soundLast10) {
-              playBeep(330);
+              playNotificationSound(330);
             }
           } else {
             if (prefsRef.current?.countUp && !isLoopMode) {
               setIsCountingUp(true);
               setRemaining(1);
               toast({ title: "Time's up!", description: "Counting up now." });
+              playNotificationSound(440);
             } else {
               handleSessionComplete();
             }
@@ -170,7 +175,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isActive, remaining, isCountingUp, handleSessionComplete, isLoopMode, playBeep]);
+  }, [isActive, remaining, isCountingUp, handleSessionComplete, isLoopMode, playNotificationSound]);
 
   const handleStart = () => setIsActive(true);
   const handlePause = () => setIsActive(false);

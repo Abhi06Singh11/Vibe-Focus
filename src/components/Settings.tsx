@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Type } from "lucide-react";
+import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
@@ -23,6 +23,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export interface Preferences {
   soundAtEnd: boolean;
   soundLast10: boolean;
+  notificationVolume: number;
+  notificationTone: 'sine' | 'square' | 'triangle' | 'sawtooth';
   countUp: boolean;
   showNotifications: boolean;
   primaryColor: string;
@@ -36,6 +38,8 @@ export interface Preferences {
 const DEFAULT_PREFS: Preferences = {
   soundAtEnd: true,
   soundLast10: false,
+  notificationVolume: 50,
+  notificationTone: 'sine',
   countUp: false,
   showNotifications: true,
   primaryColor: "#3b82f6",
@@ -52,6 +56,13 @@ const FONT_OPTIONS = [
   { name: "Roboto", value: "'Roboto', sans-serif" },
   { name: "Montserrat", value: "'Montserrat', sans-serif" },
   { name: "System", value: "system-ui, sans-serif" },
+];
+
+const TONE_OPTIONS = [
+  { name: "Classic (Sine)", value: "sine" },
+  { name: "Retro (Square)", value: "square" },
+  { name: "Soft (Triangle)", value: "triangle" },
+  { name: "Sharp (Sawtooth)", value: "sawtooth" },
 ];
 
 const PRESET_THEMES = [
@@ -237,19 +248,60 @@ export function Settings() {
                 <section className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-1 h-4 bg-primary rounded-full" />
-                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Audio Alerts</h3>
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Sound Notifications</h3>
                   </div>
                   <Card className="border-none bg-muted/30 shadow-none">
-                    <CardContent className="p-4 space-y-4">
+                    <CardContent className="p-4 space-y-6">
                       <div className="flex items-center justify-between">
-                        <Label htmlFor="sound-end" className="text-sm font-bold">Session Complete Beep</Label>
+                        <Label htmlFor="sound-end" className="text-sm font-bold">Enable Alert Sounds</Label>
                         <Switch 
                           id="sound-end" 
                           checked={prefs.soundAtEnd} 
                           onCheckedChange={(val) => updatePref('soundAtEnd', val)} 
                         />
                       </div>
+                      
                       <Separator className="opacity-50" />
+                      
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Volume2 className="h-4 w-4 text-muted-foreground" />
+                            <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Volume</Label>
+                          </div>
+                          <span className="text-xs font-black text-primary">{prefs.notificationVolume}%</span>
+                        </div>
+                        <Slider 
+                          value={[prefs.notificationVolume]} 
+                          onValueChange={([val]) => updatePref('notificationVolume', val)} 
+                          min={0} 
+                          max={100} 
+                          step={5}
+                          className="py-2"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Music className="h-4 w-4 text-muted-foreground" />
+                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Notification Tone</Label>
+                        </div>
+                        <Select value={prefs.notificationTone} onValueChange={(val) => updatePref('notificationTone', val)}>
+                          <SelectTrigger className="h-12 rounded-xl bg-background border-2">
+                            <SelectValue placeholder="Select Tone" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {TONE_OPTIONS.map(tone => (
+                              <SelectItem key={tone.value} value={tone.value}>
+                                {tone.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <Separator className="opacity-50" />
+                      
                       <div className="flex items-center justify-between">
                         <Label htmlFor="sound-10" className="text-sm font-bold">Final 10 Seconds Tick</Label>
                         <Switch 
