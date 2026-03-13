@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useCallback } from "react";
@@ -17,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card, CardContent } from "@/components/ui/card";
 
 export interface Preferences {
   soundAtEnd: boolean;
@@ -106,7 +106,6 @@ export function Settings() {
     if (p.textColor) root.style.setProperty("--foreground", hexToHSL(p.textColor));
     if (p.accentColor) root.style.setProperty("--accent", hexToHSL(p.accentColor));
     
-    // Update dependent variables
     if (p.bgColor) {
       root.style.setProperty("--card", hexToHSL(p.bgColor));
       root.style.setProperty("--popover", hexToHSL(p.bgColor));
@@ -204,166 +203,189 @@ export function Settings() {
             <SettingsIcon className="h-5 w-5" />
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[480px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-3xl">
+        <DialogContent className="sm:max-w-[520px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-3xl bg-background">
           <Tabs defaultValue="general" className="w-full">
-            <div className="px-8 pt-8 pb-4">
+            <div className="px-8 pt-8 pb-4 bg-muted/20">
               <DialogHeader>
                 <DialogTitle className="font-headline text-3xl font-black mb-4">Settings</DialogTitle>
               </DialogHeader>
-              <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted/50 p-1">
-                <TabsTrigger value="general" className="rounded-lg font-black text-[10px] uppercase tracking-widest">General</TabsTrigger>
-                <TabsTrigger value="theme" className="rounded-lg font-black text-[10px] uppercase tracking-widest">Appearance</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted p-1 shadow-inner">
+                <TabsTrigger value="general" className="rounded-lg font-black text-[10px] uppercase tracking-widest data-[state=active]:shadow-sm">General</TabsTrigger>
+                <TabsTrigger value="theme" className="rounded-lg font-black text-[10px] uppercase tracking-widest data-[state=active]:shadow-sm">Appearance</TabsTrigger>
               </TabsList>
             </div>
 
-            <ScrollArea className="max-h-[60vh] px-8 pb-8">
-              <TabsContent value="general" className="mt-0 space-y-8 pb-4">
-                <div className="space-y-4">
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Audio Alerts</h3>
-                  <Separator className="opacity-50" />
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="sound-end" className="text-sm font-bold">Session Complete Beep</Label>
-                    <Switch 
-                      id="sound-end" 
-                      checked={prefs.soundAtEnd} 
-                      onCheckedChange={(val) => updatePref('soundAtEnd', val)} 
-                    />
+            <ScrollArea className="max-h-[60vh] px-8 py-6">
+              <TabsContent value="general" className="mt-0 space-y-8 animate-in fade-in slide-in-from-right-2 duration-300">
+                <section className="space-y-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-1 h-4 bg-primary rounded-full" />
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Audio Alerts</h3>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="sound-10" className="text-sm font-bold">Final 10 Seconds Tick</Label>
-                    <Switch 
-                      id="sound-10" 
-                      checked={prefs.soundLast10} 
-                      onCheckedChange={(val) => updatePref('soundLast10', val)} 
-                    />
-                  </div>
-                </div>
+                  <Card className="border-none bg-muted/30 shadow-none">
+                    <CardContent className="p-4 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="sound-end" className="text-sm font-bold">Session Complete Beep</Label>
+                        <Switch 
+                          id="sound-end" 
+                          checked={prefs.soundAtEnd} 
+                          onCheckedChange={(val) => updatePref('soundAtEnd', val)} 
+                        />
+                      </div>
+                      <Separator className="opacity-50" />
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="sound-10" className="text-sm font-bold">Final 10 Seconds Tick</Label>
+                        <Switch 
+                          id="sound-10" 
+                          checked={prefs.soundLast10} 
+                          onCheckedChange={(val) => updatePref('soundLast10', val)} 
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </section>
 
-                <div className="space-y-4">
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Behavior</h3>
-                  <Separator className="opacity-50" />
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="count-up" className="text-sm font-bold">Automatic Count-Up</Label>
-                    <Switch 
-                      id="count-up" 
-                      checked={prefs.countUp} 
-                      onCheckedChange={(val) => updatePref('countUp', val)} 
-                    />
+                <section className="space-y-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-1 h-4 bg-primary rounded-full" />
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Behavior</h3>
                   </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="notify" className="text-sm font-bold">Desktop Notifications</Label>
-                      <Switch 
-                        id="notify" 
-                        checked={prefs.showNotifications} 
-                        onCheckedChange={(val) => updatePref('showNotifications', val)} 
-                      />
-                    </div>
-                    <p className="text-[10px] text-muted-foreground font-medium leading-relaxed uppercase tracking-wider">
-                      Alerts you when the timer ends in a background tab.
-                    </p>
-                  </div>
-                </div>
+                  <Card className="border-none bg-muted/30 shadow-none">
+                    <CardContent className="p-4 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="count-up" className="text-sm font-bold">Automatic Count-Up</Label>
+                        <Switch 
+                          id="count-up" 
+                          checked={prefs.countUp} 
+                          onCheckedChange={(val) => updatePref('countUp', val)} 
+                        />
+                      </div>
+                      <Separator className="opacity-50" />
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <Label htmlFor="notify" className="text-sm font-bold">Desktop Notifications</Label>
+                          <Switch 
+                            id="notify" 
+                            checked={prefs.showNotifications} 
+                            onCheckedChange={(val) => updatePref('showNotifications', val)} 
+                          />
+                        </div>
+                        <p className="text-[10px] text-muted-foreground font-bold leading-relaxed uppercase tracking-wider bg-background/50 p-2 rounded-lg border border-dashed">
+                          Alerts you when the timer ends in a background tab.
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </section>
               </TabsContent>
 
-              <TabsContent value="theme" className="mt-0 space-y-8 pb-4">
-                <div className="space-y-6">
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Preset Themes</h3>
+              <TabsContent value="theme" className="mt-0 space-y-8 animate-in fade-in slide-in-from-left-2 duration-300">
+                <section className="space-y-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-1 h-4 bg-primary rounded-full" />
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Preset Themes</h3>
+                  </div>
                   <div className="grid grid-cols-3 gap-3">
                     {PRESET_THEMES.map((theme) => (
                       <Button
                         key={theme.name}
                         variant="outline"
                         onClick={() => applyPreset(theme.colors)}
-                        className="h-auto py-3 px-2 flex flex-col gap-2 rounded-xl border-2 hover:bg-primary/5 transition-all"
+                        className="h-auto py-3 px-2 flex flex-col gap-2 rounded-xl border-2 hover:border-primary/50 hover:bg-primary/5 transition-all shadow-sm"
                       >
                         <div className="flex gap-1">
-                          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: theme.colors.primaryColor }} />
-                          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: theme.colors.bgColor }} />
+                          <div className="w-4 h-4 rounded-full border shadow-sm" style={{ backgroundColor: theme.colors.primaryColor }} />
+                          <div className="w-4 h-4 rounded-full border shadow-sm" style={{ backgroundColor: theme.colors.bgColor }} />
                         </div>
                         <span className="text-[10px] font-black uppercase tracking-tighter">{theme.name}</span>
                       </Button>
                     ))}
                   </div>
-                </div>
+                </section>
 
-                <div className="space-y-4">
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Custom Colors</h3>
-                  <Separator className="opacity-50" />
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Primary</Label>
-                      <div className="flex gap-2">
-                        <Input 
-                          type="color" 
-                          value={prefs.primaryColor || DEFAULT_PREFS.primaryColor} 
-                          onChange={(e) => updatePref('primaryColor', e.target.value)}
-                          className="w-10 h-10 p-1 rounded-lg bg-muted border-none cursor-pointer"
-                        />
-                        <Input 
-                          value={prefs.primaryColor || DEFAULT_PREFS.primaryColor} 
-                          onChange={(e) => updatePref('primaryColor', e.target.value)}
-                          className="flex-1 font-mono text-xs font-bold uppercase"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Background</Label>
-                      <div className="flex gap-2">
-                        <Input 
-                          type="color" 
-                          value={prefs.bgColor || DEFAULT_PREFS.bgColor} 
-                          onChange={(e) => updatePref('bgColor', e.target.value)}
-                          className="w-10 h-10 p-1 rounded-lg bg-muted border-none cursor-pointer"
-                        />
-                        <Input 
-                          value={prefs.bgColor || DEFAULT_PREFS.bgColor} 
-                          onChange={(e) => updatePref('bgColor', e.target.value)}
-                          className="flex-1 font-mono text-xs font-bold uppercase"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Text</Label>
-                      <div className="flex gap-2">
-                        <Input 
-                          type="color" 
-                          value={prefs.textColor || DEFAULT_PREFS.textColor} 
-                          onChange={(e) => updatePref('textColor', e.target.value)}
-                          className="w-10 h-10 p-1 rounded-lg bg-muted border-none cursor-pointer"
-                        />
-                        <Input 
-                          value={prefs.textColor || DEFAULT_PREFS.textColor} 
-                          onChange={(e) => updatePref('textColor', e.target.value)}
-                          className="flex-1 font-mono text-xs font-bold uppercase"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Accent</Label>
-                      <div className="flex gap-2">
-                        <Input 
-                          type="color" 
-                          value={prefs.accentColor || DEFAULT_PREFS.accentColor} 
-                          onChange={(e) => updatePref('accentColor', e.target.value)}
-                          className="w-10 h-10 p-1 rounded-lg bg-muted border-none cursor-pointer"
-                        />
-                        <Input 
-                          value={prefs.accentColor || DEFAULT_PREFS.accentColor} 
-                          onChange={(e) => updatePref('accentColor', e.target.value)}
-                          className="flex-1 font-mono text-xs font-bold uppercase"
-                        />
-                      </div>
-                    </div>
+                <section className="space-y-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-1 h-4 bg-primary rounded-full" />
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Custom Colors</h3>
                   </div>
-                </div>
+                  <Card className="border-none bg-muted/30 shadow-none">
+                    <CardContent className="p-4">
+                      <div className="grid grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Primary</Label>
+                          <div className="flex gap-2">
+                            <Input 
+                              type="color" 
+                              value={prefs.primaryColor || DEFAULT_PREFS.primaryColor} 
+                              onChange={(e) => updatePref('primaryColor', e.target.value)}
+                              className="w-10 h-10 p-1 rounded-lg bg-background border cursor-pointer"
+                            />
+                            <Input 
+                              value={prefs.primaryColor || DEFAULT_PREFS.primaryColor} 
+                              onChange={(e) => updatePref('primaryColor', e.target.value)}
+                              className="flex-1 font-mono text-xs font-bold uppercase h-10"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Background</Label>
+                          <div className="flex gap-2">
+                            <Input 
+                              type="color" 
+                              value={prefs.bgColor || DEFAULT_PREFS.bgColor} 
+                              onChange={(e) => updatePref('bgColor', e.target.value)}
+                              className="w-10 h-10 p-1 rounded-lg bg-background border cursor-pointer"
+                            />
+                            <Input 
+                              value={prefs.bgColor || DEFAULT_PREFS.bgColor} 
+                              onChange={(e) => updatePref('bgColor', e.target.value)}
+                              className="flex-1 font-mono text-xs font-bold uppercase h-10"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Text</Label>
+                          <div className="flex gap-2">
+                            <Input 
+                              type="color" 
+                              value={prefs.textColor || DEFAULT_PREFS.textColor} 
+                              onChange={(e) => updatePref('textColor', e.target.value)}
+                              className="w-10 h-10 p-1 rounded-lg bg-background border cursor-pointer"
+                            />
+                            <Input 
+                              value={prefs.textColor || DEFAULT_PREFS.textColor} 
+                              onChange={(e) => updatePref('textColor', e.target.value)}
+                              className="flex-1 font-mono text-xs font-bold uppercase h-10"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Accent</Label>
+                          <div className="flex gap-2">
+                            <Input 
+                              type="color" 
+                              value={prefs.accentColor || DEFAULT_PREFS.accentColor} 
+                              onChange={(e) => updatePref('accentColor', e.target.value)}
+                              className="w-10 h-10 p-1 rounded-lg bg-background border cursor-pointer"
+                            />
+                            <Input 
+                              value={prefs.accentColor || DEFAULT_PREFS.accentColor} 
+                              onChange={(e) => updatePref('accentColor', e.target.value)}
+                              className="flex-1 font-mono text-xs font-bold uppercase h-10"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </section>
               </TabsContent>
             </ScrollArea>
 
-            <div className="p-8 bg-muted/20 border-t">
+            <div className="p-8 bg-muted/40 border-t flex gap-4">
               <Button 
                 variant="outline" 
-                className="w-full rounded-2xl border-dashed border-2 hover:bg-destructive/5 hover:text-destructive hover:border-destructive/30 transition-all font-black uppercase tracking-[0.2em] text-[10px] h-14"
+                className="flex-1 rounded-2xl border-dashed border-2 hover:bg-destructive/5 hover:text-destructive hover:border-destructive/30 transition-all font-black uppercase tracking-[0.2em] text-[10px] h-14"
                 onClick={resetDefaults}
               >
                 <RotateCcw className="mr-2 h-4 w-4" /> Reset Workspace
