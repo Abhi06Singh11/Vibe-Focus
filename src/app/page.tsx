@@ -8,6 +8,7 @@ import { CoffeeSupport } from "@/components/CoffeeSupport";
 import { TaskList } from "@/components/TaskList";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Toaster } from "@/components/ui/toaster";
+import { Preloader } from "@/components/Preloader";
 
 export default function Home() {
   const [isFocusMode, setIsFocusMode] = useState(false);
@@ -45,6 +46,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background selection:bg-primary/30 transition-colors duration-1000 ease-in-out">
+      <Preloader />
+      
       {/* 100% Width Top Header Bar */}
       {!isFocusMode && (
         <header className="w-full flex items-center justify-between px-8 py-6 border-b-2 bg-card/10 backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-1000">
