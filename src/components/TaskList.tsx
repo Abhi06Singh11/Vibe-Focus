@@ -29,83 +29,85 @@ export function TaskList({ isFocusMode }: TaskListProps) {
 
   if (isFocusMode) {
     return (
-      <div className="w-full max-w-md animate-in fade-in slide-in-from-right-4 duration-1000">
-        {activeTask ? (
-          <div className="flex flex-col items-center gap-4 text-center">
-            <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border-2 border-primary/20 text-primary">
-              <Target className="h-3 w-3" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Active Task</span>
-            </div>
-            <h3 className="text-2xl font-black tracking-tight">{activeTask.title}</h3>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={() => toggleTask(activeTask.id)}
-              className="rounded-full border-2 font-black text-[10px] tracking-widest uppercase hover:bg-primary/5"
-            >
-              <CheckCircle2 className="mr-2 h-3 w-3" /> MARK COMPLETE
-            </Button>
+      <Card className="w-full max-w-md border-none shadow-none bg-transparent animate-in fade-in slide-in-from-right-4 duration-1000">
+        <CardContent className="p-0 flex flex-col items-center gap-6 text-center">
+          <div className="flex items-center gap-3 px-6 py-2 rounded-full bg-primary/10 border-2 border-primary/20 text-primary shadow-sm">
+            <Target className="h-4 w-4" />
+            <span className="text-[12px] font-black uppercase tracking-[0.2em]">Current Focus</span>
           </div>
-        ) : (
-          <p className="text-muted-foreground text-[10px] font-black uppercase tracking-widest text-center opacity-60">
-            No active task selected
-          </p>
-        )}
-      </div>
+          {activeTask ? (
+            <div className="flex flex-col items-center gap-6">
+              <h3 className="text-4xl font-black tracking-tight leading-tight">{activeTask.title}</h3>
+              <Button 
+                variant="outline" 
+                size="lg" 
+                onClick={() => toggleTask(activeTask.id)}
+                className="h-14 px-8 rounded-full border-2 font-black text-[12px] tracking-[0.2em] uppercase hover:bg-primary/5 shadow-lg active:scale-95 transition-all"
+              >
+                <CheckCircle2 className="mr-3 h-5 w-5" /> COMPLETE TASK
+              </Button>
+            </div>
+          ) : (
+            <p className="text-muted-foreground text-[12px] font-black uppercase tracking-[0.3em] text-center opacity-60 bg-muted/20 px-8 py-4 rounded-3xl border-2 border-dashed">
+              No active task selected
+            </p>
+          )}
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <Card className="w-full h-full border-2 shadow-xl bg-card rounded-[2rem] overflow-hidden flex flex-col animate-in fade-in slide-in-from-right-4 duration-700">
-      <CardHeader className="p-6 pb-2">
-        <CardTitle className="font-headline text-lg font-black flex items-center gap-2">
+    <Card className="w-full h-full border-2 shadow-xl bg-card rounded-[2.5rem] overflow-hidden flex flex-col animate-in fade-in slide-in-from-right-4 duration-700">
+      <CardHeader className="p-8 pb-4">
+        <CardTitle className="font-headline text-xl font-black flex items-center gap-3">
           TASK MANAGER
-          <span className="text-[9px] bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
+          <span className="text-[11px] bg-primary/10 text-primary px-3 py-1 rounded-full border border-primary/20 shadow-inner">
             {tasks.length}
           </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-6 pt-2 flex flex-col gap-4">
-        <div className="flex gap-2">
+      <CardContent className="p-8 pt-0 flex flex-col gap-6">
+        <div className="flex gap-3">
           <Input
             value={newTaskTitle}
             onChange={(e) => setNewTaskTitle(e.target.value)}
-            placeholder="Next task..."
+            placeholder="What's next?"
             onKeyDown={(e) => e.key === 'Enter' && handleAddTask()}
-            className="h-10 text-xs rounded-xl font-bold border-2 bg-muted/30 focus-visible:ring-primary shadow-sm"
+            className="h-12 text-sm rounded-xl font-bold border-2 bg-muted/30 focus-visible:ring-primary shadow-sm px-4"
           />
-          <Button onClick={handleAddTask} className="h-10 w-10 shrink-0 rounded-xl shadow-md border-2 border-primary/50" size="icon">
-            <Plus className="h-4 w-4" />
+          <Button onClick={handleAddTask} className="h-12 w-12 shrink-0 rounded-xl shadow-lg border-2 border-primary/50" size="icon">
+            <Plus className="h-6 w-6" />
           </Button>
         </div>
 
-        <ScrollArea className="h-[300px] pr-3">
-          <ul className="space-y-2">
+        <ScrollArea className="h-[400px] pr-4">
+          <ul className="space-y-3">
             {tasks.length === 0 ? (
-              <div className="h-40 flex flex-col items-center justify-center text-center opacity-40 border-2 border-dashed rounded-2xl p-4">
-                <Target className="h-6 w-6 mb-2" />
-                <p className="text-[9px] font-black uppercase tracking-widest">Your task list is empty</p>
+              <div className="h-48 flex flex-col items-center justify-center text-center opacity-40 border-2 border-dashed rounded-[2rem] p-6">
+                <Target className="h-10 w-10 mb-3" />
+                <p className="text-[10px] font-black uppercase tracking-[0.2em]">Your task list is empty</p>
               </div>
             ) : (
               tasks.map((task) => (
                 <li 
                   key={task.id} 
                   className={cn(
-                    "group flex items-center gap-3 p-3 rounded-xl border-2 transition-all duration-300",
+                    "group flex items-center gap-4 p-4 rounded-2xl border-2 transition-all duration-300",
                     selectedTaskId === task.id ? "bg-primary/5 border-primary/40 shadow-sm" : "bg-muted/20 border-transparent hover:border-muted-foreground/20"
                   )}
                 >
                   <Checkbox
                     checked={task.completed}
                     onCheckedChange={() => toggleTask(task.id)}
-                    className="h-4 w-4 rounded-md border-2"
+                    className="h-5 w-5 rounded-lg border-2"
                   />
                   <div 
                     className="flex-1 cursor-pointer overflow-hidden"
                     onClick={() => selectTask(task.id)}
                   >
                     <p className={cn(
-                      "text-xs font-bold transition-all truncate",
+                      "text-sm font-bold transition-all truncate",
                       task.completed ? "line-through text-muted-foreground/60" : "text-foreground",
                       selectedTaskId === task.id && !task.completed ? "text-primary" : ""
                     )}>
@@ -116,9 +118,9 @@ export function TaskList({ isFocusMode }: TaskListProps) {
                     variant="ghost"
                     size="icon"
                     onClick={(e) => { e.stopPropagation(); deleteTask(task.id); }}
-                    className="h-7 w-7 text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="h-8 w-8 text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </li>
               ))

@@ -49,7 +49,6 @@ export function Clock() {
     const timer = setInterval(updateTime, 1000);
     updateTime();
 
-    // Listen for storage events to update instantly when settings change
     window.addEventListener('storage', updateTime);
     
     return () => {
@@ -59,8 +58,8 @@ export function Clock() {
   }, []);
 
   return (
-    <div className="font-headline text-2xl md:text-3xl font-black tabular-nums tracking-tighter">
-      {displayText || "Loading..."}
+    <div className="font-headline text-3xl md:text-5xl font-black tabular-nums tracking-tighter text-primary/90 animate-in fade-in slide-in-from-left-4 duration-1000">
+      {displayText || "00:00:00"}
     </div>
   );
 }

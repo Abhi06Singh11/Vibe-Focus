@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Clock } from "@/components/Clock";
 import { FocusTimer } from "@/components/FocusTimer";
-import { Settings } from "@/components/Settings";
+import { Settings, ThemeToggle } from "@/components/Settings";
 import { CoffeeSupport } from "@/components/CoffeeSupport";
 import { TaskList } from "@/components/TaskList";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -45,32 +45,43 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background selection:bg-primary/30 transition-colors duration-1000 ease-in-out">
-      <main className={`flex-1 flex flex-col items-center justify-center px-4 md:px-6 transition-all duration-1000 ease-in-out ${isFocusMode ? 'py-0' : 'py-8'}`}>
-        
-        <div className={`w-full max-w-6xl flex flex-col items-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'justify-center flex-1' : 'gap-8'}`}>
-          
-          {!isFocusMode && (
-            <header className="w-full max-w-2xl flex justify-between items-center animate-in fade-in slide-in-from-top-4 duration-1000 bg-card/30 p-4 rounded-[2rem] border-2 border-dashed border-primary/20 backdrop-blur-md shadow-sm">
-              <Clock />
-              <Settings />
-            </header>
-          )}
+      {/* 100% Width Top Header Bar */}
+      {!isFocusMode && (
+        <header className="w-full flex items-center justify-between px-8 py-6 border-b-2 bg-card/10 backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-1000">
+          <div className="flex-1">
+            {/* Area 6: Time/Date Section */}
+            <Clock />
+          </div>
+          <div className="flex items-center gap-4">
+            {/* Area 2: Day/Night Mode Toggle */}
+            <ThemeToggle />
+            {/* Area 1: Settings Icon */}
+            <Settings />
+          </div>
+        </header>
+      )}
 
-          <div className={`w-full flex flex-col lg:flex-row items-center lg:items-stretch justify-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'gap-16 flex-col' : 'gap-6'}`}>
-            <section className={isFocusMode ? 'w-full flex justify-center' : 'w-full lg:w-auto flex justify-center'}>
+      <main className={`flex-1 flex flex-col items-center px-4 md:px-8 transition-all duration-1000 ease-in-out ${isFocusMode ? 'justify-center' : 'py-8'}`}>
+        
+        <div className={`w-full max-w-[1400px] flex flex-col items-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'justify-center flex-1' : 'gap-10'}`}>
+          
+          <div className={`w-full flex flex-col lg:flex-row items-center lg:items-start justify-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'gap-16 flex-col' : 'gap-8'}`}>
+            {/* Area 4: Main Card (Timer) */}
+            <section className={isFocusMode ? 'w-full flex justify-center' : 'flex justify-center'}>
               <FocusTimer 
                 isFocusMode={isFocusMode} 
                 onToggleFocusMode={toggleFocusMode} 
               />
             </section>
 
-            <section className={isFocusMode ? 'w-full flex justify-center' : 'w-full lg:w-[320px] shrink-0'}>
+            {/* Area 3: Task Manager */}
+            <section className={isFocusMode ? 'w-full flex justify-center' : 'w-full lg:w-[360px] shrink-0'}>
               <TaskList isFocusMode={isFocusMode} />
             </section>
           </div>
 
           {!isFocusMode && (
-            <section className="w-full max-w-2xl space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-200">
+            <section className="w-full max-w-4xl space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-200">
               <Accordion type="single" collapsible className="w-full bg-card/50 rounded-[2rem] border-2 shadow-lg overflow-hidden backdrop-blur-md">
                 <AccordionItem value="item-1" className="border-b-2 px-8 hover:bg-primary/5 transition-colors">
                   <AccordionTrigger className="hover:no-underline font-headline font-black text-[10px] uppercase tracking-widest py-4">HOW DO I USE THIS?</AccordionTrigger>
@@ -98,6 +109,7 @@ export default function Home() {
         </footer>
       )}
 
+      {/* Area 5: Coffee Button */}
       {!isFocusMode && <CoffeeSupport />}
       <Toaster />
     </div>
