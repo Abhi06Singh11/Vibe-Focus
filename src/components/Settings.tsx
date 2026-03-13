@@ -140,31 +140,48 @@ export function Settings() {
   const applyTheme = useCallback((p: Preferences, dark: boolean) => {
     const root = document.documentElement;
     
-    // If we are in "Default" theme and it's dark mode, we let the CSS handles it
-    // but if the user has custom colors, we apply them as HSL overrides.
-    if (p.primaryColor) root.style.setProperty("--primary", hexToHSL(p.primaryColor));
-    if (p.bgColor) root.style.setProperty("--background", hexToHSL(p.bgColor));
-    if (p.textColor) root.style.setProperty("--foreground", hexToHSL(p.textColor));
-    if (p.accentColor) root.style.setProperty("--accent", hexToHSL(p.accentColor));
-    
-    if (p.bgColor) {
-      root.style.setProperty("--card", hexToHSL(p.bgColor));
-      root.style.setProperty("--popover", hexToHSL(p.bgColor));
-    }
-    if (p.textColor) {
-      root.style.setProperty("--card-foreground", hexToHSL(p.textColor));
-      root.style.setProperty("--popover-foreground", hexToHSL(p.textColor));
-      root.style.setProperty("--secondary-foreground", hexToHSL(p.textColor));
-      root.style.setProperty("--muted-foreground", hexToHSL(p.textColor));
-    }
-    if (p.accentColor) {
-      root.style.setProperty("--secondary", hexToHSL(p.accentColor));
-      root.style.setProperty("--muted", hexToHSL(p.accentColor));
-      root.style.setProperty("--border", hexToHSL(p.accentColor));
-      root.style.setProperty("--input", hexToHSL(p.accentColor));
-    }
-    if (p.primaryColor) {
-      root.style.setProperty("--ring", hexToHSL(p.primaryColor));
+    // Check if we are using defaults or a custom theme
+    const isDefaultColors = 
+      p.primaryColor === DEFAULT_PREFS.primaryColor &&
+      p.bgColor === DEFAULT_PREFS.bgColor &&
+      p.textColor === DEFAULT_PREFS.textColor &&
+      p.accentColor === DEFAULT_PREFS.accentColor;
+
+    if (isDefaultColors) {
+      // Clear inline style overrides to allow .dark class in globals.css to work correctly
+      const propsToClear = [
+        "--primary", "--background", "--foreground", "--accent", 
+        "--card", "--popover", "--card-foreground", "--popover-foreground",
+        "--secondary-foreground", "--muted-foreground", "--secondary",
+        "--muted", "--border", "--input", "--ring"
+      ];
+      propsToClear.forEach(prop => root.style.removeProperty(prop));
+    } else {
+      // Apply custom styles as inline overrides
+      if (p.primaryColor) root.style.setProperty("--primary", hexToHSL(p.primaryColor));
+      if (p.bgColor) root.style.setProperty("--background", hexToHSL(p.bgColor));
+      if (p.textColor) root.style.setProperty("--foreground", hexToHSL(p.textColor));
+      if (p.accentColor) root.style.setProperty("--accent", hexToHSL(p.accentColor));
+      
+      if (p.bgColor) {
+        root.style.setProperty("--card", hexToHSL(p.bgColor));
+        root.style.setProperty("--popover", hexToHSL(p.bgColor));
+      }
+      if (p.textColor) {
+        root.style.setProperty("--card-foreground", hexToHSL(p.textColor));
+        root.style.setProperty("--popover-foreground", hexToHSL(p.textColor));
+        root.style.setProperty("--secondary-foreground", hexToHSL(p.textColor));
+        root.style.setProperty("--muted-foreground", hexToHSL(p.textColor));
+      }
+      if (p.accentColor) {
+        root.style.setProperty("--secondary", hexToHSL(p.accentColor));
+        root.style.setProperty("--muted", hexToHSL(p.accentColor));
+        root.style.setProperty("--border", hexToHSL(p.accentColor));
+        root.style.setProperty("--input", hexToHSL(p.accentColor));
+      }
+      if (p.primaryColor) {
+        root.style.setProperty("--ring", hexToHSL(p.primaryColor));
+      }
     }
 
     const selectedFont = FONT_OPTIONS.find(f => f.name === p.fontFamily)?.value || DEFAULT_PREFS.fontFamily;
@@ -174,28 +191,28 @@ export function Settings() {
 
   useEffect(() => {
     const savedPrefs = localStorage.getItem("vibeFocusPrefs");
-    let initialPrefs = DEFAULT_PREFS;
+    let currentPrefs = DEFAULT_PREFS;
     if (savedPrefs) {
       try {
         const parsed = JSON.parse(savedPrefs);
-        initialPrefs = { ...DEFAULT_PREFS, ...parsed };
-        setPrefs(initialPrefs);
+        currentPrefs = { ...DEFAULT_PREFS, ...parsed };
+        setPrefs(currentPrefs);
       } catch (e) {
         console.error("Failed to parse prefs", e);
       }
     }
 
-    const theme = localStorage.getItem('theme');
-    const darkModeActive = theme === 'dark';
+    const savedTheme = localStorage.getItem('theme');
+    const darkModeActive = savedTheme === 'dark';
+    setIsDark(darkModeActive);
+    
     if (darkModeActive) {
       document.documentElement.classList.add('dark');
-      setIsDark(true);
     } else {
       document.documentElement.classList.remove('dark');
-      setIsDark(false);
     }
     
-    applyTheme(initialPrefs, darkModeActive);
+    applyTheme(currentPrefs, darkModeActive);
   }, [applyTheme]);
 
   const updatePref = (key: keyof Preferences, value: any) => {
@@ -245,14 +262,19 @@ export function Settings() {
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-3">
       <Button 
-        variant="ghost" 
+        variant="outline" 
         size="icon" 
         onClick={toggleTheme} 
-        className="rounded-full h-10 w-10 border-2 border-transparent hover:border-primary/20 hover:bg-primary/5 transition-all"
+        className="rounded-xl h-10 w-12 border-2 border-primary/20 bg-card hover:bg-primary/5 hover:border-primary/50 transition-all shadow-sm group active:scale-95"
+        title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       >
-        {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+        {isDark ? (
+          <Sun className="h-5 w-5 text-yellow-500 animate-in zoom-in-50 duration-300" />
+        ) : (
+          <Moon className="h-5 w-5 text-primary animate-in zoom-in-50 duration-300" />
+        )}
       </Button>
       
       <Dialog open={open} onOpenChange={setOpen}>
