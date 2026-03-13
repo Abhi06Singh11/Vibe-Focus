@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
@@ -14,7 +15,7 @@ export function Clock() {
   }, []);
 
   return (
-    <div className="font-headline text-2xl font-bold tabular-nums tracking-tight">
+    <div className="font-headline text-3xl font-black tabular-nums tracking-tighter">
       {time || "00:00:00"}
     </div>
   );
