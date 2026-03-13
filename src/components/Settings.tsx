@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music } from "lucide-react";
+import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music, Clock as ClockIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
@@ -33,6 +33,7 @@ export interface Preferences {
   accentColor: string;
   fontFamily: string;
   fontSize: number;
+  clockDisplay: 'time' | 'date' | 'dateTime';
 }
 
 const DEFAULT_PREFS: Preferences = {
@@ -48,6 +49,7 @@ const DEFAULT_PREFS: Preferences = {
   accentColor: "#f3f4f6",
   fontFamily: "Inter",
   fontSize: 100,
+  clockDisplay: 'time',
 };
 
 const FONT_OPTIONS = [
@@ -63,6 +65,12 @@ const TONE_OPTIONS = [
   { name: "Retro (Square)", value: "square" },
   { name: "Soft (Triangle)", value: "triangle" },
   { name: "Sharp (Sawtooth)", value: "sawtooth" },
+];
+
+const CLOCK_OPTIONS = [
+  { name: "Time Only", value: "time" },
+  { name: "Date Only", value: "date" },
+  { name: "Date + Time", value: "dateTime" },
 ];
 
 const PRESET_THEMES = [
@@ -155,7 +163,6 @@ export function Settings() {
       root.style.setProperty("--ring", hexToHSL(p.primaryColor));
     }
 
-    // Typography application
     const selectedFont = FONT_OPTIONS.find(f => f.name === p.fontFamily)?.value || DEFAULT_PREFS.fontFamily;
     root.style.setProperty("--font-body", selectedFont);
     root.style.fontSize = `${p.fontSize}%`;
@@ -185,6 +192,7 @@ export function Settings() {
     const newPrefs = { ...prefs, [key]: value };
     setPrefs(newPrefs);
     localStorage.setItem("vibeFocusPrefs", JSON.stringify(newPrefs));
+    window.dispatchEvent(new Event('storage')); // Trigger update for Clock.tsx
 
     if (key === 'showNotifications' && value === true) {
       if ("Notification" in window && Notification.permission !== "granted") {
@@ -221,6 +229,7 @@ export function Settings() {
     document.documentElement.classList.remove('dark');
     localStorage.setItem('theme', 'light');
     setIsDark(false);
+    window.dispatchEvent(new Event('storage'));
   };
 
   return (
@@ -247,9 +256,38 @@ export function Settings() {
               </TabsList>
             </div>
 
-            <ScrollArea className="flex-1 max-h-[60vh]">
+            <ScrollArea className="flex-1 max-h-[65vh]">
               <div className="px-8 py-6 space-y-0">
                 <TabsContent value="general" className="mt-0 space-y-8 animate-in fade-in duration-300">
+                  <section className="space-y-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="w-1.5 h-4 bg-primary rounded-full" />
+                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Display Options</h3>
+                    </div>
+                    <Card className="border-2 bg-muted/20 shadow-none border-dashed">
+                      <CardContent className="p-5 space-y-4">
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2 mb-1">
+                            <ClockIcon className="h-4 w-4 text-muted-foreground" />
+                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Clock Display Mode</Label>
+                          </div>
+                          <Select value={prefs.clockDisplay} onValueChange={(val: any) => updatePref('clockDisplay', val)}>
+                            <SelectTrigger className="h-12 rounded-xl bg-background border-2 shadow-sm font-bold">
+                              <SelectValue placeholder="Select Display Mode" />
+                            </SelectTrigger>
+                            <SelectContent className="border-2 shadow-xl">
+                              {CLOCK_OPTIONS.map(opt => (
+                                <SelectItem key={opt.value} value={opt.value} className="font-bold">
+                                  {opt.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </section>
+
                   <section className="space-y-4">
                     <div className="flex items-center gap-2 mb-2">
                       <div className="w-1.5 h-4 bg-primary rounded-full" />
@@ -291,7 +329,7 @@ export function Settings() {
                             <Music className="h-4 w-4 text-muted-foreground" />
                             <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Notification Tone</Label>
                           </div>
-                          <Select value={prefs.notificationTone} onValueChange={(val) => updatePref('notificationTone', val)}>
+                          <Select value={prefs.notificationTone} onValueChange={(val: any) => updatePref('notificationTone', val)}>
                             <SelectTrigger className="h-12 rounded-xl bg-background border-2 shadow-sm font-bold">
                               <SelectValue placeholder="Select Tone" />
                             </SelectTrigger>
@@ -303,17 +341,6 @@ export function Settings() {
                               ))}
                             </SelectContent>
                           </Select>
-                        </div>
-
-                        <Separator className="bg-border/50" />
-                        
-                        <div className="flex items-center justify-between">
-                          <Label htmlFor="sound-10" className="text-sm font-bold">Final 10 Seconds Tick</Label>
-                          <Switch 
-                            id="sound-10" 
-                            checked={prefs.soundLast10} 
-                            onCheckedChange={(val) => updatePref('soundLast10', val)} 
-                          />
                         </div>
                       </CardContent>
                     </Card>
@@ -335,18 +362,13 @@ export function Settings() {
                           />
                         </div>
                         <Separator className="bg-border/50" />
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <Label htmlFor="notify" className="text-sm font-bold">Desktop Notifications</Label>
-                            <Switch 
-                              id="notify" 
-                              checked={prefs.showNotifications} 
-                              onCheckedChange={(val) => updatePref('showNotifications', val)} 
-                            />
-                          </div>
-                          <p className="text-[10px] text-muted-foreground font-bold leading-relaxed uppercase tracking-wider bg-background/80 p-3 rounded-lg border-2 border-dashed shadow-inner">
-                            Alerts you when the timer ends in a background tab.
-                          </p>
+                        <div className="flex items-center justify-between">
+                          <Label htmlFor="notify" className="text-sm font-bold">Desktop Notifications</Label>
+                          <Switch 
+                            id="notify" 
+                            checked={prefs.showNotifications} 
+                            onCheckedChange={(val) => updatePref('showNotifications', val)} 
+                          />
                         </div>
                       </CardContent>
                     </Card>
@@ -453,38 +475,6 @@ export function Settings() {
                               <Input 
                                 value={prefs.bgColor || DEFAULT_PREFS.bgColor} 
                                 onChange={(e) => updatePref('bgColor', e.target.value)}
-                                className="flex-1 font-mono text-xs font-bold uppercase h-11 border-2"
-                              />
-                            </div>
-                          </div>
-                          <div className="space-y-2">
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Text</Label>
-                            <div className="flex gap-2">
-                              <Input 
-                                type="color" 
-                                value={prefs.textColor || DEFAULT_PREFS.textColor} 
-                                onChange={(e) => updatePref('textColor', e.target.value)}
-                                className="w-11 h-11 p-1 rounded-lg bg-background border-2 cursor-pointer shadow-sm"
-                              />
-                              <Input 
-                                value={prefs.textColor || DEFAULT_PREFS.textColor} 
-                                onChange={(e) => updatePref('textColor', e.target.value)}
-                                className="flex-1 font-mono text-xs font-bold uppercase h-11 border-2"
-                              />
-                            </div>
-                          </div>
-                          <div className="space-y-2">
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Accent</Label>
-                            <div className="flex gap-2">
-                              <Input 
-                                type="color" 
-                                value={prefs.accentColor || DEFAULT_PREFS.accentColor} 
-                                onChange={(e) => updatePref('accentColor', e.target.value)}
-                                className="w-11 h-11 p-1 rounded-lg bg-background border-2 cursor-pointer shadow-sm"
-                              />
-                              <Input 
-                                value={prefs.accentColor || DEFAULT_PREFS.accentColor} 
-                                onChange={(e) => updatePref('accentColor', e.target.value)}
                                 className="flex-1 font-mono text-xs font-bold uppercase h-11 border-2"
                               />
                             </div>
