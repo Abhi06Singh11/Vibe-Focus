@@ -65,25 +65,25 @@ export default function Home() {
         
         <div className={`w-full max-w-[1400px] flex flex-col items-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'justify-center flex-1' : 'gap-10'}`}>
           
-          {/* Side-by-Side Content Area */}
-          <div className={`w-full flex flex-col lg:flex-row items-center lg:items-stretch justify-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'gap-16 flex-col' : 'gap-8'}`}>
+          {/* Side-by-Side Content Area with Precision Ratios */}
+          <div className={`w-full flex flex-col lg:flex-row items-stretch justify-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'gap-16 flex-col' : 'gap-8'}`}>
             
-            {/* Area 4: Main Card (Timer) - Occupies 60% (1.5 ratio) */}
-            <section className={isFocusMode ? 'w-full flex justify-center' : 'w-full lg:flex-[1.5] flex justify-center lg:justify-end min-w-0'}>
+            {/* Area 4: Main Card (Timer) - Occupies 60% (1.5 units) */}
+            <section className={isFocusMode ? 'w-full flex justify-center' : 'w-full lg:flex-[1.5] min-w-0 flex items-center justify-center'}>
               <FocusTimer 
                 isFocusMode={isFocusMode} 
                 onToggleFocusMode={toggleFocusMode} 
               />
             </section>
 
-            {/* Area 3: Task Manager - Occupies 40% (1 ratio) */}
-            <section className={isFocusMode ? 'w-full flex justify-center' : 'w-full lg:flex-1 flex justify-center lg:justify-start min-w-0'}>
+            {/* Area 3: Task Manager - Occupies 40% (1 unit) */}
+            <section className={isFocusMode ? 'w-full flex justify-center' : 'w-full lg:flex-1 min-w-0 flex items-center justify-center'}>
               <TaskList isFocusMode={isFocusMode} />
             </section>
           </div>
 
           {!isFocusMode && (
-            <section className="w-full max-w-4xl space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-200">
+            <section className="w-full max-w-4xl space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-200 mt-10">
               <Accordion type="single" collapsible className="w-full bg-card/50 rounded-[2rem] border-2 shadow-lg overflow-hidden backdrop-blur-md">
                 <AccordionItem value="item-1" className="border-b-2 px-8 hover:bg-primary/5 transition-colors">
                   <AccordionTrigger className="hover:no-underline font-headline font-black text-[10px] uppercase tracking-widest py-4">HOW DO I USE THIS?</AccordionTrigger>

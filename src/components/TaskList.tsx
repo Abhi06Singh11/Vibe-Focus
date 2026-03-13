@@ -58,7 +58,7 @@ export function TaskList({ isFocusMode }: TaskListProps) {
   }
 
   return (
-    <Card className="w-full h-full border-2 shadow-xl bg-card rounded-[2.5rem] overflow-hidden flex flex-col animate-in fade-in slide-in-from-right-4 duration-700">
+    <Card className="w-full h-full border-2 shadow-xl bg-card rounded-[2.5rem] overflow-hidden flex flex-col animate-in fade-in slide-in-from-right-4 duration-700 max-w-[560px]">
       <CardHeader className="p-8 pb-4">
         <CardTitle className="font-headline text-xl font-black flex items-center gap-3">
           TASK MANAGER
@@ -67,7 +67,7 @@ export function TaskList({ isFocusMode }: TaskListProps) {
           </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-8 pt-0 flex flex-col gap-6">
+      <CardContent className="p-8 pt-0 flex-1 flex flex-col gap-6 overflow-hidden">
         <div className="flex gap-3">
           <Input
             value={newTaskTitle}
@@ -81,8 +81,8 @@ export function TaskList({ isFocusMode }: TaskListProps) {
           </Button>
         </div>
 
-        <ScrollArea className="h-[400px] pr-4">
-          <ul className="space-y-3">
+        <ScrollArea className="flex-1 pr-4">
+          <ul className="space-y-3 pb-4">
             {tasks.length === 0 ? (
               <div className="h-48 flex flex-col items-center justify-center text-center opacity-40 border-2 border-dashed rounded-[2rem] p-6">
                 <Target className="h-10 w-10 mb-3" />

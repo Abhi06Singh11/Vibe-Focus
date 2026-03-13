@@ -192,7 +192,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   };
 
   return (
-    <Card className={`relative overflow-hidden transition-all duration-700 w-full ${isFocusMode ? 'border-none shadow-none bg-transparent' : 'border-2 shadow-xl bg-card rounded-[2rem] max-w-[520px]'}`}>
+    <Card className={`relative overflow-hidden transition-all duration-700 w-full ${isFocusMode ? 'border-none shadow-none bg-transparent' : 'border-2 shadow-xl bg-card rounded-[2.5rem] max-w-[840px] h-full flex flex-col justify-center'}`}>
       
       {!isFocusMode && (
         <div className="absolute top-6 right-6 z-10">
@@ -220,40 +220,40 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         </div>
 
         <div className="relative flex items-center justify-center">
-          <svg className={`${isFocusMode ? 'w-[24rem] h-[24rem]' : 'w-56 h-56'} -rotate-90 transition-all duration-1000`}>
+          <svg className={`${isFocusMode ? 'w-[24rem] h-[24rem]' : 'w-64 h-64'} -rotate-90 transition-all duration-1000`}>
             <circle
-              cx={isFocusMode ? "192" : "112"}
-              cy={isFocusMode ? "192" : "112"}
-              r={isFocusMode ? radius * 3.2 : radius * 1.8}
+              cx={isFocusMode ? "192" : "128"}
+              cy={isFocusMode ? "192" : "128"}
+              r={isFocusMode ? radius * 3.2 : radius * 2.0}
               stroke="currentColor"
               strokeWidth={isFocusMode ? "4" : "10"}
               fill="transparent"
               className="text-muted/20"
             />
             <circle
-              cx={isFocusMode ? "192" : "112"}
-              cy={isFocusMode ? "192" : "112"}
-              r={isFocusMode ? radius * 3.2 : radius * 1.8}
+              cx={isFocusMode ? "192" : "128"}
+              cy={isFocusMode ? "192" : "128"}
+              r={isFocusMode ? radius * 3.2 : radius * 2.0}
               stroke="currentColor"
               strokeWidth={isFocusMode ? "4" : "10"}
               fill="transparent"
-              strokeDasharray={circumference * (isFocusMode ? 3.2 : 1.8)}
+              strokeDasharray={circumference * (isFocusMode ? 3.2 : 2.0)}
               style={{ 
-                strokeDashoffset: strokeDashoffset * (isFocusMode ? 3.2 : 1.8),
+                strokeDashoffset: strokeDashoffset * (isFocusMode ? 3.2 : 2.0),
                 transition: isActive ? 'stroke-dashoffset 1s linear' : 'stroke-dashoffset 0.5s ease-out'
               }}
               className={`${mode === 'work' ? (isCountingUp ? 'text-destructive' : 'text-primary') : 'text-secondary'} transition-all`}
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className={`font-headline ${isFocusMode ? 'text-9xl' : 'text-6xl'} font-black tabular-nums tracking-tighter transition-all ${isCountingUp ? 'text-destructive animate-pulse' : ''}`}>
+            <span className={`font-headline ${isFocusMode ? 'text-9xl' : 'text-7xl'} font-black tabular-nums tracking-tighter transition-all ${isCountingUp ? 'text-destructive animate-pulse' : ''}`}>
               {formatTime(remaining)}
             </span>
           </div>
         </div>
 
         {!isFocusMode && (
-          <div className="flex flex-col gap-6 w-full max-w-[320px] animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="flex flex-col gap-6 w-full max-w-[400px] animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="flex items-center justify-between bg-muted/30 p-4 rounded-2xl border-2 border-dashed border-primary/20 shadow-inner">
               <div className="space-y-0.5">
                 <Label htmlFor="loop-toggle" className="text-xs font-black flex items-center gap-1.5">
@@ -298,7 +298,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
           </div>
         )}
 
-        <div className="flex flex-col items-center gap-4 w-full max-w-[320px]">
+        <div className="flex flex-col items-center gap-4 w-full max-w-[400px]">
           <div className="flex items-center gap-3 w-full">
             {!isActive ? (
               <Button onClick={handleStart} className="flex-1 h-14 text-sm font-black rounded-2xl shadow-xl hover:scale-[1.02] transition-all bg-primary border-2 border-primary/50" variant="default">
