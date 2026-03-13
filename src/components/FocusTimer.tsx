@@ -192,7 +192,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   };
 
   return (
-    <Card className={`relative overflow-hidden transition-all duration-700 ${isFocusMode ? 'border-none shadow-none bg-transparent' : 'border-2 shadow-xl bg-card rounded-[2rem] w-full max-w-[460px]'}`}>
+    <Card className={`relative overflow-hidden transition-all duration-700 w-full ${isFocusMode ? 'border-none shadow-none bg-transparent' : 'border-2 shadow-xl bg-card rounded-[2rem] max-w-[520px]'}`}>
       
       {!isFocusMode && (
         <div className="absolute top-6 right-6 z-10">

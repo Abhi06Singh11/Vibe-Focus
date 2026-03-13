@@ -48,11 +48,11 @@ export default function Home() {
       {/* 100% Width Top Header Bar */}
       {!isFocusMode && (
         <header className="w-full flex items-center justify-between px-8 py-6 border-b-2 bg-card/10 backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-1000">
-          <div className="flex-1">
+          <div className="flex-1 flex justify-start">
             {/* Area 6: Time/Date Section */}
             <Clock />
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6">
             {/* Area 2: Day/Night Mode Toggle */}
             <ThemeToggle />
             {/* Area 1: Settings Icon */}
@@ -65,17 +65,19 @@ export default function Home() {
         
         <div className={`w-full max-w-[1400px] flex flex-col items-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'justify-center flex-1' : 'gap-10'}`}>
           
-          <div className={`w-full flex flex-col lg:flex-row items-center lg:items-start justify-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'gap-16 flex-col' : 'gap-8'}`}>
-            {/* Area 4: Main Card (Timer) */}
-            <section className={isFocusMode ? 'w-full flex justify-center' : 'flex justify-center'}>
+          {/* Side-by-Side Content Area */}
+          <div className={`w-full flex flex-col lg:flex-row items-center lg:items-stretch justify-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'gap-16 flex-col' : 'gap-8'}`}>
+            
+            {/* Area 4: Main Card (Timer) - Occupies 60% (1.5 ratio) */}
+            <section className={isFocusMode ? 'w-full flex justify-center' : 'w-full lg:flex-[1.5] flex justify-center lg:justify-end min-w-0'}>
               <FocusTimer 
                 isFocusMode={isFocusMode} 
                 onToggleFocusMode={toggleFocusMode} 
               />
             </section>
 
-            {/* Area 3: Task Manager */}
-            <section className={isFocusMode ? 'w-full flex justify-center' : 'w-full lg:w-[360px] shrink-0'}>
+            {/* Area 3: Task Manager - Occupies 40% (1 ratio) */}
+            <section className={isFocusMode ? 'w-full flex justify-center' : 'w-full lg:flex-1 flex justify-center lg:justify-start min-w-0'}>
               <TaskList isFocusMode={isFocusMode} />
             </section>
           </div>

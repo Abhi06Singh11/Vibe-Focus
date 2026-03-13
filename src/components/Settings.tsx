@@ -155,16 +155,18 @@ export function ThemeToggle() {
   };
 
   return (
-    <div className="flex items-center gap-2 bg-muted/40 p-1 rounded-xl border-2 shadow-sm">
-      <Label htmlFor="theme-switch" className="text-[9px] font-black uppercase tracking-widest px-2 cursor-pointer hidden md:block">
-        {isDark ? 'Dark' : 'Light'} Mode
-      </Label>
+    <div className="flex items-center gap-2 bg-card/60 p-2 px-3 rounded-2xl border-2 shadow-sm border-primary/20 hover:border-primary transition-all">
+      <Sun className={`h-4 w-4 ${!isDark ? 'text-primary' : 'text-muted-foreground opacity-40'}`} />
       <Switch 
         id="theme-switch"
         checked={isDark}
         onCheckedChange={toggleTheme}
         className="data-[state=checked]:bg-primary"
       />
+      <Moon className={`h-4 w-4 ${isDark ? 'text-primary' : 'text-muted-foreground opacity-40'}`} />
+      <Label htmlFor="theme-switch" className="text-[9px] font-black uppercase tracking-widest pl-1 cursor-pointer hidden md:block opacity-70">
+        {isDark ? 'Dark' : 'Light'}
+      </Label>
     </div>
   );
 }
