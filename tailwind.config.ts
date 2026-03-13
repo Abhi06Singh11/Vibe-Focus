@@ -88,10 +88,16 @@ export default {
             height: '0',
           },
         },
+        'coffee-pulse': {
+          '0%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(245, 158, 11, 0.7)' },
+          '70%': { transform: 'scale(1.05)', boxShadow: '0 0 0 15px rgba(245, 158, 11, 0)' },
+          '100%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(245, 158, 11, 0)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'coffee-pulse': 'coffee-pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1)',
       },
     },
   },

@@ -36,7 +36,10 @@ export function CoffeeSupport() {
       if (!val) setShowQR(false);
     }}>
       <DialogTrigger asChild>
-        <Button className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-3xl bg-[#f59e0b] hover:bg-[#d97706] text-white z-50 border-4 border-background transition-all hover:scale-110 active:scale-95" size="icon">
+        <Button 
+          className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-3xl bg-[#f59e0b] hover:bg-[#d97706] text-white z-50 border-4 border-background transition-all hover:scale-110 active:scale-95 animate-coffee-pulse" 
+          size="icon"
+        >
           <Coffee className="h-7 w-7" />
         </Button>
       </DialogTrigger>
