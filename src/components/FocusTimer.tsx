@@ -200,11 +200,11 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   };
 
   return (
-    <Card className={`relative overflow-hidden transition-all duration-700 ${isFocusMode ? 'border-none shadow-none bg-transparent h-full' : 'border shadow-2xl bg-card rounded-[2.5rem]'}`}>
+    <Card className={`relative overflow-hidden transition-all duration-700 ${isFocusMode ? 'border-none shadow-none bg-transparent h-full' : 'border-2 shadow-3xl bg-card rounded-[2.5rem]'}`}>
       
       {!isFocusMode && (
         <div className="absolute top-6 right-6 z-10">
-          <div className={`flex items-center gap-3 px-4 py-2 rounded-full border shadow-sm transition-all duration-300 ${isWakeLocked ? 'bg-primary border-primary text-primary-foreground' : 'bg-muted/50 border-muted text-muted-foreground'}`}>
+          <div className={`flex items-center gap-3 px-4 py-2 rounded-full border-2 shadow-sm transition-all duration-300 ${isWakeLocked ? 'bg-primary border-primary text-primary-foreground' : 'bg-muted/50 border-muted text-muted-foreground'}`}>
             <Label htmlFor="wake-toggle" className="text-[10px] font-black uppercase tracking-widest cursor-pointer">Wake Lock</Label>
             <Switch 
               id="wake-toggle"
@@ -219,7 +219,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       <CardContent className={`flex flex-col items-center transition-all duration-700 ${isFocusMode ? 'p-0 h-full justify-center gap-12' : 'p-10 pt-16 gap-8'}`}>
         
         <div className="flex flex-col items-center gap-4 animate-in fade-in duration-1000">
-          <div className={`flex items-center gap-2 px-6 py-2 rounded-full border backdrop-blur-md transition-colors ${mode === 'work' ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-secondary/20 border-secondary/30 text-secondary-foreground'}`}>
+          <div className={`flex items-center gap-2 px-6 py-2 rounded-full border-2 backdrop-blur-md transition-colors ${mode === 'work' ? 'bg-primary/10 border-primary/30 text-primary' : 'bg-secondary/20 border-secondary/40 text-secondary-foreground'}`}>
             {mode === 'work' ? <Brain className="h-4 w-4" /> : <CoffeeIcon className="h-4 w-4" />}
             <span className="font-black uppercase tracking-[0.3em] text-[10px]">
               {mode === 'work' ? (isCountingUp ? 'Overtime' : 'Deep Work') : 'Break Time'}
@@ -227,7 +227,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
           </div>
           
           {isLoopMode && (
-            <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/30 text-accent-foreground">
+            <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/30 border-2 border-accent/50 text-accent-foreground shadow-sm">
               <Repeat className="h-3 w-3" />
               <span className="text-[9px] font-black uppercase tracking-widest">
                 Loop Mode Active • {Math.floor(totalElapsedFocus / 60)} / {totalGoalMinutes} Min
@@ -243,16 +243,16 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
               cy={isFocusMode ? "192" : "128"}
               r={isFocusMode ? radius * 3.2 : radius * 2.1}
               stroke="currentColor"
-              strokeWidth={isFocusMode ? "4" : "8"}
+              strokeWidth={isFocusMode ? "4" : "10"}
               fill="transparent"
-              className="text-muted/10"
+              className="text-muted/20"
             />
             <circle
               cx={isFocusMode ? "192" : "128"}
               cy={isFocusMode ? "192" : "128"}
               r={isFocusMode ? radius * 3.2 : radius * 2.1}
               stroke="currentColor"
-              strokeWidth={isFocusMode ? "4" : "8"}
+              strokeWidth={isFocusMode ? "4" : "10"}
               fill="transparent"
               strokeDasharray={circumference * (isFocusMode ? 3.2 : 2.1)}
               style={{ 
@@ -273,7 +273,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         <div className="flex flex-col items-center gap-6 w-full max-w-sm">
           {!isFocusMode && (
             <div className="flex flex-col gap-6 w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
-              <div className="flex items-center justify-between bg-muted/20 p-4 rounded-2xl border border-dashed">
+              <div className="flex items-center justify-between bg-muted/30 p-4 rounded-2xl border-2 border-dashed border-primary/20 shadow-inner">
                 <div className="space-y-1">
                   <Label htmlFor="loop-toggle" className="text-sm font-black flex items-center gap-2">
                     <Repeat className="h-4 w-4" /> LOOP MODE
@@ -290,7 +290,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
                     type="number" 
                     value={workMinutes} 
                     onChange={(e) => { const v = Math.max(1, parseInt(e.target.value) || 1); setWorkMinutes(v); if(mode==='work') setRemaining(v*60); }}
-                    className="bg-muted/30 border-none font-black text-center h-12 rounded-xl text-lg focus-visible:ring-1 focus-visible:ring-primary"
+                    className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-lg focus-visible:ring-2 focus-visible:ring-primary shadow-sm"
                   />
                 </div>
                 <div className="space-y-2">
@@ -299,7 +299,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
                     type="number" 
                     value={breakMinutes} 
                     onChange={(e) => { const v = Math.max(1, parseInt(e.target.value) || 1); setBreakMinutes(v); if(mode==='break') setRemaining(v*60); }}
-                    className="bg-muted/30 border-none font-black text-center h-12 rounded-xl text-lg focus-visible:ring-1 focus-visible:ring-primary"
+                    className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-lg focus-visible:ring-2 focus-visible:ring-primary shadow-sm"
                   />
                 </div>
                 {isLoopMode && (
@@ -309,7 +309,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
                       type="number" 
                       value={totalGoalMinutes} 
                       onChange={(e) => setTotalGoalMinutes(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="bg-primary/5 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-lg focus-visible:ring-1 focus-visible:ring-primary"
+                      className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-lg focus-visible:ring-2 focus-visible:ring-primary shadow-sm"
                     />
                   </div>
                 )}
@@ -320,28 +320,28 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
           <div className="flex flex-col items-center gap-4 w-full">
             <div className="flex items-center gap-2 w-full">
               {!isActive ? (
-                <Button onClick={handleStart} className="flex-1 h-14 text-sm font-black rounded-xl shadow-lg hover:scale-[1.02] transition-all bg-primary" variant="default">
+                <Button onClick={handleStart} className="flex-1 h-14 text-sm font-black rounded-xl shadow-xl hover:scale-[1.02] transition-all bg-primary border-2 border-primary/50" variant="default">
                   <Play className="mr-2 h-5 w-5 fill-current" /> START
                 </Button>
               ) : (
-                <Button onClick={handlePause} className="flex-1 h-14 text-sm font-black rounded-xl shadow-lg hover:scale-[1.02] transition-all bg-secondary text-secondary-foreground" variant="secondary">
+                <Button onClick={handlePause} className="flex-1 h-14 text-sm font-black rounded-xl shadow-xl hover:scale-[1.02] transition-all bg-secondary text-secondary-foreground border-2" variant="secondary">
                   <Pause className="mr-2 h-5 w-5 fill-current" /> PAUSE
                 </Button>
               )}
-              <Button onClick={handleReset} variant="outline" size="icon" className="h-14 w-14 shrink-0 rounded-xl border-2 hover:bg-muted/40 transition-all">
+              <Button onClick={handleReset} variant="outline" size="icon" className="h-14 w-14 shrink-0 rounded-xl border-2 hover:bg-muted/60 transition-all shadow-md">
                 <RotateCcw className="h-5 w-5" />
               </Button>
             </div>
 
             {!isFocusMode ? (
-              <Button onClick={onToggleFocusMode} variant="ghost" className="w-full h-12 rounded-xl border-2 border-dashed border-primary/30 hover:bg-primary/5 font-black uppercase tracking-widest text-[10px]">
+              <Button onClick={onToggleFocusMode} variant="ghost" className="w-full h-12 rounded-xl border-2 border-dashed border-primary/40 hover:bg-primary/5 font-black uppercase tracking-widest text-[10px] shadow-sm">
                 <Maximize className="mr-2 h-4 w-4" /> Focus Mode
               </Button>
             ) : (
               <div className="flex flex-col items-center gap-4 w-full">
                 <div className="flex gap-2 w-full">
-                  <Button variant={mode === 'work' ? 'default' : 'outline'} onClick={() => handleSwitchMode('work')} className="flex-1 rounded-xl h-10 font-black text-[10px] tracking-widest">WORK</Button>
-                  <Button variant={mode === 'break' ? 'default' : 'outline'} onClick={() => handleSwitchMode('break')} className="flex-1 rounded-xl h-10 font-black text-[10px] tracking-widest">BREAK</Button>
+                  <Button variant={mode === 'work' ? 'default' : 'outline'} onClick={() => handleSwitchMode('work')} className={`flex-1 rounded-xl h-10 font-black text-[10px] tracking-widest border-2 ${mode === 'work' ? '' : 'border-muted'}`}>WORK</Button>
+                  <Button variant={mode === 'break' ? 'default' : 'outline'} onClick={() => handleSwitchMode('break')} className={`flex-1 rounded-xl h-10 font-black text-[10px] tracking-widest border-2 ${mode === 'break' ? '' : 'border-muted'}`}>BREAK</Button>
                 </div>
                 <Button onClick={onToggleFocusMode} variant="ghost" className="text-muted-foreground hover:text-foreground font-black uppercase tracking-[0.3em] text-[10px] py-4">
                   Exit Session
@@ -350,9 +350,9 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-[10px] font-black text-muted-foreground/60 bg-muted/20 px-6 py-3 rounded-full uppercase tracking-widest">
+          <div className="flex items-center gap-3 text-[10px] font-black text-muted-foreground/80 bg-muted/40 px-6 py-3 rounded-full uppercase tracking-widest border-2 border-muted-foreground/10 shadow-sm">
             SESSIONS: <span className="text-primary">{sessions}</span>
-            <div className="h-3 w-px bg-muted-foreground/20" />
+            <div className="h-3 w-px bg-muted-foreground/30" />
             <div className="flex items-center gap-1.5">
               {isWakeLocked ? <Monitor className="h-3 w-3 text-primary" /> : <MonitorOff className="h-3 w-3" />}
               {isWakeLocked ? "WAKE ON" : "WAKE OFF"}

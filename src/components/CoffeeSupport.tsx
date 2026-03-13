@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react";
@@ -13,7 +12,6 @@ import {
 } from "@/components/ui/dialog";
 import { Coffee, Heart, QrCode, Minus, Plus } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import Image from "next/image";
 
 export function CoffeeSupport() {
@@ -38,11 +36,11 @@ export function CoffeeSupport() {
       if (!val) setShowQR(false);
     }}>
       <DialogTrigger asChild>
-        <Button className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-2xl bg-[#f59e0b] hover:bg-[#d97706] text-white z-50 border-4 border-background transition-all hover:scale-110 active:scale-95" size="icon">
+        <Button className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-3xl bg-[#f59e0b] hover:bg-[#d97706] text-white z-50 border-4 border-background transition-all hover:scale-110 active:scale-95" size="icon">
           <Coffee className="h-7 w-7" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[400px] overflow-hidden rounded-[2rem] border-none shadow-3xl">
+      <DialogContent className="sm:max-w-[400px] overflow-hidden rounded-[2.5rem] border-2 shadow-3xl bg-background">
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl font-black flex items-center gap-2">
             Support Project <Heart className="h-5 w-5 text-red-500 fill-red-500" />
@@ -52,26 +50,26 @@ export function CoffeeSupport() {
         {!showQR ? (
           <div className="grid gap-6 py-4">
             <div className="space-y-4">
-              <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Coffee Quantity</Label>
-              <div className="flex items-center gap-4">
-                <Button variant="outline" size="icon" onClick={decrement} className="rounded-full h-12 w-12 border-2">
+              <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">Coffee Quantity</Label>
+              <div className="flex items-center gap-4 bg-muted/40 p-3 rounded-2xl border-2 border-dashed shadow-inner">
+                <Button variant="outline" size="icon" onClick={decrement} className="rounded-full h-12 w-12 border-2 shadow-sm bg-background">
                   <Minus className="h-5 w-5" />
                 </Button>
                 <div className="flex-1 text-center">
-                   <span className="text-4xl font-black">{quantity}</span>
+                   <span className="text-4xl font-black tabular-nums">{quantity}</span>
                 </div>
-                <Button variant="outline" size="icon" onClick={increment} className="rounded-full h-12 w-12 border-2">
+                <Button variant="outline" size="icon" onClick={increment} className="rounded-full h-12 w-12 border-2 shadow-sm bg-background">
                   <Plus className="h-5 w-5" />
                 </Button>
               </div>
-              <div className="p-6 bg-primary/5 rounded-2xl text-center border-2 border-primary/10">
+              <div className="p-6 bg-primary/10 rounded-2xl text-center border-2 border-primary/20 shadow-sm">
                 <span className="text-xs font-black text-muted-foreground uppercase tracking-widest block mb-1">Total Contribution</span>
-                <span className="text-3xl font-black text-primary">₹{totalAmount}</span>
+                <span className="text-3xl font-black text-primary tabular-nums">₹{totalAmount}</span>
               </div>
             </div>
 
             <Button 
-              className="w-full h-16 text-lg font-black gap-3 rounded-2xl shadow-xl transition-all" 
+              className="w-full h-16 text-lg font-black gap-3 rounded-2xl shadow-xl transition-all border-2 border-primary/50" 
               onClick={() => setShowQR(true)}
               variant="default"
             >
@@ -80,7 +78,7 @@ export function CoffeeSupport() {
           </div>
         ) : (
           <div className="flex flex-col items-center gap-6 py-6 animate-in fade-in zoom-in-95 duration-300">
-            <div className="bg-white p-6 rounded-3xl shadow-xl border-4 border-primary/5">
+            <div className="bg-white p-6 rounded-3xl shadow-2xl border-4 border-primary/20">
               <Image 
                 src={qrUrl} 
                 alt="UPI QR Code" 
@@ -92,16 +90,16 @@ export function CoffeeSupport() {
             <div className="text-center space-y-2">
               <p className="text-xl font-black text-primary">₹{totalAmount}</p>
               <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">Scan with any UPI App</p>
-              <p className="text-[10px] font-black text-primary/40 tracking-widest mt-2">{upiId}</p>
+              <p className="text-[10px] font-black text-primary/60 tracking-[0.2em] mt-2 bg-muted/50 py-1 px-3 rounded-full border">{upiId}</p>
             </div>
-            <Button variant="ghost" onClick={() => setShowQR(false)} className="text-xs font-black uppercase tracking-widest hover:bg-transparent hover:underline text-muted-foreground">
+            <Button variant="ghost" onClick={() => setShowQR(false)} className="text-xs font-black uppercase tracking-widest hover:bg-transparent hover:underline text-muted-foreground transition-all">
               Modify Quantity
             </Button>
           </div>
         )}
 
-        <DialogFooter className="sm:justify-center text-center mt-2 border-t pt-4">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-[0.3em] font-black">
+        <DialogFooter className="sm:justify-center text-center mt-2 border-t-2 pt-4">
+          <p className="text-[10px] text-muted-foreground uppercase tracking-[0.4em] font-black opacity-60">
             Thank you for your support
           </p>
         </DialogFooter>

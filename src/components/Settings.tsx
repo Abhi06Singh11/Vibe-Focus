@@ -225,25 +225,25 @@ export function Settings() {
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full h-10 w-10 hover:bg-primary/5">
+      <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full h-10 w-10 border-2 border-transparent hover:border-primary/20 hover:bg-primary/5 transition-all">
         {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
       </Button>
       
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 hover:bg-primary/5">
+          <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 border-2 border-transparent hover:border-primary/20 hover:bg-primary/5 transition-all">
             <SettingsIcon className="h-5 w-5" />
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[520px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-3xl bg-background">
+        <DialogContent className="sm:max-w-[520px] rounded-[2.5rem] p-0 overflow-hidden border-2 shadow-3xl bg-background">
           <Tabs defaultValue="general" className="w-full h-full flex flex-col">
-            <div className="px-8 pt-8 pb-4 bg-muted/20 border-b">
+            <div className="px-8 pt-8 pb-4 bg-muted/40 border-b-2">
               <DialogHeader>
                 <DialogTitle className="font-headline text-3xl font-black mb-4">Settings</DialogTitle>
               </DialogHeader>
-              <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted p-1 shadow-inner">
-                <TabsTrigger value="general" className="rounded-lg font-black text-[10px] uppercase tracking-widest data-[state=active]:shadow-sm">General</TabsTrigger>
-                <TabsTrigger value="theme" className="rounded-lg font-black text-[10px] uppercase tracking-widest data-[state=active]:shadow-sm">Appearance</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted/60 p-1.5 shadow-inner border-2">
+                <TabsTrigger value="general" className="rounded-lg font-black text-[10px] uppercase tracking-widest data-[state=active]:shadow-md data-[state=active]:bg-background">General</TabsTrigger>
+                <TabsTrigger value="theme" className="rounded-lg font-black text-[10px] uppercase tracking-widest data-[state=active]:shadow-md data-[state=active]:bg-background">Appearance</TabsTrigger>
               </TabsList>
             </div>
 
@@ -252,11 +252,11 @@ export function Settings() {
                 <TabsContent value="general" className="mt-0 space-y-8 animate-in fade-in duration-300">
                   <section className="space-y-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="w-1 h-4 bg-primary rounded-full" />
-                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Sound Notifications</h3>
+                      <div className="w-1.5 h-4 bg-primary rounded-full" />
+                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Sound Notifications</h3>
                     </div>
-                    <Card className="border-none bg-muted/30 shadow-none">
-                      <CardContent className="p-4 space-y-6">
+                    <Card className="border-2 bg-muted/20 shadow-none border-dashed">
+                      <CardContent className="p-5 space-y-6">
                         <div className="flex items-center justify-between">
                           <Label htmlFor="sound-end" className="text-sm font-bold">Enable Alert Sounds</Label>
                           <Switch 
@@ -266,13 +266,13 @@ export function Settings() {
                           />
                         </div>
                         
-                        <Separator className="opacity-50" />
+                        <Separator className="bg-border/50" />
                         
                         <div className="space-y-4">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <Volume2 className="h-4 w-4 text-muted-foreground" />
-                              <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Volume</Label>
+                              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Volume</Label>
                             </div>
                             <span className="text-xs font-black text-primary">{prefs.notificationVolume}%</span>
                           </div>
@@ -289,15 +289,15 @@ export function Settings() {
                         <div className="space-y-2">
                           <div className="flex items-center gap-2 mb-1">
                             <Music className="h-4 w-4 text-muted-foreground" />
-                            <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Notification Tone</Label>
+                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Notification Tone</Label>
                           </div>
                           <Select value={prefs.notificationTone} onValueChange={(val) => updatePref('notificationTone', val)}>
-                            <SelectTrigger className="h-12 rounded-xl bg-background border-2">
+                            <SelectTrigger className="h-12 rounded-xl bg-background border-2 shadow-sm font-bold">
                               <SelectValue placeholder="Select Tone" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="border-2 shadow-xl">
                               {TONE_OPTIONS.map(tone => (
-                                <SelectItem key={tone.value} value={tone.value}>
+                                <SelectItem key={tone.value} value={tone.value} className="font-bold">
                                   {tone.name}
                                 </SelectItem>
                               ))}
@@ -305,7 +305,7 @@ export function Settings() {
                           </Select>
                         </div>
 
-                        <Separator className="opacity-50" />
+                        <Separator className="bg-border/50" />
                         
                         <div className="flex items-center justify-between">
                           <Label htmlFor="sound-10" className="text-sm font-bold">Final 10 Seconds Tick</Label>
@@ -321,11 +321,11 @@ export function Settings() {
 
                   <section className="space-y-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="w-1 h-4 bg-primary rounded-full" />
-                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Behavior</h3>
+                      <div className="w-1.5 h-4 bg-primary rounded-full" />
+                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Behavior</h3>
                     </div>
-                    <Card className="border-none bg-muted/30 shadow-none">
-                      <CardContent className="p-4 space-y-4">
+                    <Card className="border-2 bg-muted/20 shadow-none border-dashed">
+                      <CardContent className="p-5 space-y-4">
                         <div className="flex items-center justify-between">
                           <Label htmlFor="count-up" className="text-sm font-bold">Automatic Count-Up</Label>
                           <Switch 
@@ -334,7 +334,7 @@ export function Settings() {
                             onCheckedChange={(val) => updatePref('countUp', val)} 
                           />
                         </div>
-                        <Separator className="opacity-50" />
+                        <Separator className="bg-border/50" />
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <Label htmlFor="notify" className="text-sm font-bold">Desktop Notifications</Label>
@@ -344,7 +344,7 @@ export function Settings() {
                               onCheckedChange={(val) => updatePref('showNotifications', val)} 
                             />
                           </div>
-                          <p className="text-[10px] text-muted-foreground font-bold leading-relaxed uppercase tracking-wider bg-background/50 p-2 rounded-lg border border-dashed">
+                          <p className="text-[10px] text-muted-foreground font-bold leading-relaxed uppercase tracking-wider bg-background/80 p-3 rounded-lg border-2 border-dashed shadow-inner">
                             Alerts you when the timer ends in a background tab.
                           </p>
                         </div>
@@ -356,20 +356,20 @@ export function Settings() {
                 <TabsContent value="theme" className="mt-0 space-y-8 animate-in fade-in duration-300">
                   <section className="space-y-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="w-1 h-4 bg-primary rounded-full" />
-                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Typography</h3>
+                      <div className="w-1.5 h-4 bg-primary rounded-full" />
+                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Typography</h3>
                     </div>
-                    <Card className="border-none bg-muted/30 shadow-none">
-                      <CardContent className="p-4 space-y-6">
+                    <Card className="border-2 bg-muted/20 shadow-none border-dashed">
+                      <CardContent className="p-5 space-y-6">
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Font Family</Label>
+                          <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Font Family</Label>
                           <Select value={prefs.fontFamily} onValueChange={(val) => updatePref('fontFamily', val)}>
-                            <SelectTrigger className="h-12 rounded-xl bg-background border-2">
+                            <SelectTrigger className="h-12 rounded-xl bg-background border-2 shadow-sm font-bold">
                               <SelectValue placeholder="Select Font" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="border-2 shadow-xl">
                               {FONT_OPTIONS.map(font => (
-                                <SelectItem key={font.name} value={font.name} style={{ fontFamily: font.value }}>
+                                <SelectItem key={font.name} value={font.name} style={{ fontFamily: font.value }} className="font-bold">
                                   {font.name}
                                 </SelectItem>
                               ))}
@@ -378,7 +378,7 @@ export function Settings() {
                         </div>
                         <div className="space-y-4">
                           <div className="flex items-center justify-between">
-                            <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Text Size</Label>
+                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Text Size</Label>
                             <span className="text-xs font-black text-primary">{prefs.fontSize}%</span>
                           </div>
                           <Slider 
@@ -396,8 +396,8 @@ export function Settings() {
 
                   <section className="space-y-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="w-1 h-4 bg-primary rounded-full" />
-                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Preset Themes</h3>
+                      <div className="w-1.5 h-4 bg-primary rounded-full" />
+                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Preset Themes</h3>
                     </div>
                     <div className="grid grid-cols-3 gap-3">
                       {PRESET_THEMES.map((theme) => (
@@ -405,11 +405,11 @@ export function Settings() {
                           key={theme.name}
                           variant="outline"
                           onClick={() => applyPreset(theme.colors)}
-                          className="h-auto py-3 px-2 flex flex-col gap-2 rounded-xl border-2 hover:border-primary/50 hover:bg-primary/5 transition-all shadow-sm group"
+                          className={`h-auto py-4 px-2 flex flex-col gap-2 rounded-xl border-2 hover:border-primary/50 hover:bg-primary/10 transition-all shadow-md group ${prefs.primaryColor === theme.colors.primaryColor ? 'border-primary ring-2 ring-primary/20' : 'border-muted'}`}
                         >
-                          <div className="flex gap-1">
-                            <div className="w-4 h-4 rounded-full border shadow-sm" style={{ backgroundColor: theme.colors.primaryColor }} />
-                            <div className="w-4 h-4 rounded-full border shadow-sm" style={{ backgroundColor: theme.colors.bgColor }} />
+                          <div className="flex gap-1.5">
+                            <div className="w-5 h-5 rounded-full border-2 shadow-sm" style={{ backgroundColor: theme.colors.primaryColor }} />
+                            <div className="w-5 h-5 rounded-full border-2 shadow-sm" style={{ backgroundColor: theme.colors.bgColor }} />
                           </div>
                           <span className="text-[10px] font-black uppercase tracking-tighter">{theme.name}</span>
                         </Button>
@@ -419,11 +419,11 @@ export function Settings() {
 
                   <section className="space-y-4 pb-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="w-1 h-4 bg-primary rounded-full" />
-                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Custom Colors</h3>
+                      <div className="w-1.5 h-4 bg-primary rounded-full" />
+                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Custom Colors</h3>
                     </div>
-                    <Card className="border-none bg-muted/30 shadow-none">
-                      <CardContent className="p-4">
+                    <Card className="border-2 bg-muted/20 shadow-none border-dashed">
+                      <CardContent className="p-5">
                         <div className="grid grid-cols-2 gap-6">
                           <div className="space-y-2">
                             <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Primary</Label>
@@ -432,12 +432,12 @@ export function Settings() {
                                 type="color" 
                                 value={prefs.primaryColor || DEFAULT_PREFS.primaryColor} 
                                 onChange={(e) => updatePref('primaryColor', e.target.value)}
-                                className="w-10 h-10 p-1 rounded-lg bg-background border cursor-pointer"
+                                className="w-11 h-11 p-1 rounded-lg bg-background border-2 cursor-pointer shadow-sm"
                               />
                               <Input 
                                 value={prefs.primaryColor || DEFAULT_PREFS.primaryColor} 
                                 onChange={(e) => updatePref('primaryColor', e.target.value)}
-                                className="flex-1 font-mono text-xs font-bold uppercase h-10"
+                                className="flex-1 font-mono text-xs font-bold uppercase h-11 border-2"
                               />
                             </div>
                           </div>
@@ -448,12 +448,12 @@ export function Settings() {
                                 type="color" 
                                 value={prefs.bgColor || DEFAULT_PREFS.bgColor} 
                                 onChange={(e) => updatePref('bgColor', e.target.value)}
-                                className="w-10 h-10 p-1 rounded-lg bg-background border cursor-pointer"
+                                className="w-11 h-11 p-1 rounded-lg bg-background border-2 cursor-pointer shadow-sm"
                               />
                               <Input 
                                 value={prefs.bgColor || DEFAULT_PREFS.bgColor} 
                                 onChange={(e) => updatePref('bgColor', e.target.value)}
-                                className="flex-1 font-mono text-xs font-bold uppercase h-10"
+                                className="flex-1 font-mono text-xs font-bold uppercase h-11 border-2"
                               />
                             </div>
                           </div>
@@ -464,12 +464,12 @@ export function Settings() {
                                 type="color" 
                                 value={prefs.textColor || DEFAULT_PREFS.textColor} 
                                 onChange={(e) => updatePref('textColor', e.target.value)}
-                                className="w-10 h-10 p-1 rounded-lg bg-background border cursor-pointer"
+                                className="w-11 h-11 p-1 rounded-lg bg-background border-2 cursor-pointer shadow-sm"
                               />
                               <Input 
                                 value={prefs.textColor || DEFAULT_PREFS.textColor} 
                                 onChange={(e) => updatePref('textColor', e.target.value)}
-                                className="flex-1 font-mono text-xs font-bold uppercase h-10"
+                                className="flex-1 font-mono text-xs font-bold uppercase h-11 border-2"
                               />
                             </div>
                           </div>
@@ -480,12 +480,12 @@ export function Settings() {
                                 type="color" 
                                 value={prefs.accentColor || DEFAULT_PREFS.accentColor} 
                                 onChange={(e) => updatePref('accentColor', e.target.value)}
-                                className="w-10 h-10 p-1 rounded-lg bg-background border cursor-pointer"
+                                className="w-11 h-11 p-1 rounded-lg bg-background border-2 cursor-pointer shadow-sm"
                               />
                               <Input 
                                 value={prefs.accentColor || DEFAULT_PREFS.accentColor} 
                                 onChange={(e) => updatePref('accentColor', e.target.value)}
-                                className="flex-1 font-mono text-xs font-bold uppercase h-10"
+                                className="flex-1 font-mono text-xs font-bold uppercase h-11 border-2"
                               />
                             </div>
                           </div>
@@ -497,10 +497,10 @@ export function Settings() {
               </div>
             </ScrollArea>
 
-            <div className="p-8 bg-muted/40 border-t flex gap-4 mt-auto">
+            <div className="p-8 bg-muted/50 border-t-2 flex gap-4 mt-auto">
               <Button 
                 variant="outline" 
-                className="flex-1 rounded-2xl border-dashed border-2 hover:bg-destructive/5 hover:text-destructive hover:border-destructive/30 transition-all font-black uppercase tracking-[0.2em] text-[10px] h-14"
+                className="flex-1 rounded-2xl border-dashed border-2 hover:bg-destructive/10 hover:text-destructive hover:border-destructive transition-all font-black uppercase tracking-[0.2em] text-[10px] h-14 shadow-md"
                 onClick={resetDefaults}
               >
                 <RotateCcw className="mr-2 h-4 w-4" /> Reset Workspace
