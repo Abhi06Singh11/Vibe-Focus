@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useCallback } from "react";
@@ -136,8 +137,11 @@ export function Settings() {
   const [isDark, setIsDark] = useState(false);
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFS);
 
-  const applyTheme = useCallback((p: Preferences) => {
+  const applyTheme = useCallback((p: Preferences, dark: boolean) => {
     const root = document.documentElement;
+    
+    // If we are in "Default" theme and it's dark mode, we let the CSS handles it
+    // but if the user has custom colors, we apply them as HSL overrides.
     if (p.primaryColor) root.style.setProperty("--primary", hexToHSL(p.primaryColor));
     if (p.bgColor) root.style.setProperty("--background", hexToHSL(p.bgColor));
     if (p.textColor) root.style.setProperty("--foreground", hexToHSL(p.textColor));
@@ -170,29 +174,35 @@ export function Settings() {
 
   useEffect(() => {
     const savedPrefs = localStorage.getItem("vibeFocusPrefs");
+    let initialPrefs = DEFAULT_PREFS;
     if (savedPrefs) {
       try {
         const parsed = JSON.parse(savedPrefs);
-        const merged = { ...DEFAULT_PREFS, ...parsed };
-        setPrefs(merged);
-        applyTheme(merged);
+        initialPrefs = { ...DEFAULT_PREFS, ...parsed };
+        setPrefs(initialPrefs);
       } catch (e) {
         console.error("Failed to parse prefs", e);
       }
     }
 
     const theme = localStorage.getItem('theme');
-    if (theme === 'dark') {
+    const darkModeActive = theme === 'dark';
+    if (darkModeActive) {
       document.documentElement.classList.add('dark');
       setIsDark(true);
+    } else {
+      document.documentElement.classList.remove('dark');
+      setIsDark(false);
     }
+    
+    applyTheme(initialPrefs, darkModeActive);
   }, [applyTheme]);
 
   const updatePref = (key: keyof Preferences, value: any) => {
     const newPrefs = { ...prefs, [key]: value };
     setPrefs(newPrefs);
     localStorage.setItem("vibeFocusPrefs", JSON.stringify(newPrefs));
-    window.dispatchEvent(new Event('storage')); // Trigger update for Clock.tsx
+    window.dispatchEvent(new Event('storage')); 
 
     if (key === 'showNotifications' && value === true) {
       if ("Notification" in window && Notification.permission !== "granted") {
@@ -200,14 +210,14 @@ export function Settings() {
       }
     }
 
-    applyTheme(newPrefs);
+    applyTheme(newPrefs, isDark);
   };
 
   const applyPreset = (colors: Partial<Preferences>) => {
     const newPrefs = { ...prefs, ...colors };
     setPrefs(newPrefs);
     localStorage.setItem("vibeFocusPrefs", JSON.stringify(newPrefs));
-    applyTheme(newPrefs);
+    applyTheme(newPrefs, isDark);
   };
 
   const toggleTheme = () => {
@@ -220,12 +230,14 @@ export function Settings() {
       document.documentElement.classList.remove('dark');
       localStorage.setItem('theme', 'light');
     }
+    // Re-apply current prefs to ensure variables match theme state
+    applyTheme(prefs, newIsDark);
   };
 
   const resetDefaults = () => {
     setPrefs(DEFAULT_PREFS);
     localStorage.setItem("vibeFocusPrefs", JSON.stringify(DEFAULT_PREFS));
-    applyTheme(DEFAULT_PREFS);
+    applyTheme(DEFAULT_PREFS, false);
     document.documentElement.classList.remove('dark');
     localStorage.setItem('theme', 'light');
     setIsDark(false);
@@ -234,7 +246,12 @@ export function Settings() {
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full h-10 w-10 border-2 border-transparent hover:border-primary/20 hover:bg-primary/5 transition-all">
+      <Button 
+        variant="ghost" 
+        size="icon" 
+        onClick={toggleTheme} 
+        className="rounded-full h-10 w-10 border-2 border-transparent hover:border-primary/20 hover:bg-primary/5 transition-all"
+      >
         {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
       </Button>
       

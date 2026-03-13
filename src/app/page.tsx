@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
@@ -43,18 +44,18 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background selection:bg-primary/30 transition-colors duration-300">
-      <main className={`flex-1 flex flex-col items-center justify-center px-4 md:px-6 transition-all duration-500 ${isFocusMode ? 'py-0' : 'py-8'}`}>
-        <div className={`w-full max-w-2xl flex flex-col items-center transition-all duration-500 ${isFocusMode ? 'justify-center flex-1' : 'gap-10'}`}>
+    <div className="min-h-screen flex flex-col bg-background selection:bg-primary/30 transition-colors duration-1000 ease-in-out">
+      <main className={`flex-1 flex flex-col items-center justify-center px-4 md:px-6 transition-all duration-1000 ease-in-out ${isFocusMode ? 'py-0' : 'py-8'}`}>
+        <div className={`w-full max-w-2xl flex flex-col items-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'justify-center flex-1 scale-100 opacity-100' : 'gap-10 opacity-100'}`}>
           
           {!isFocusMode && (
-            <header className="w-full flex justify-between items-center animate-in fade-in slide-in-from-top-4 duration-700 bg-card/30 p-4 rounded-3xl border-2 border-dashed border-primary/20 backdrop-blur-sm shadow-sm">
+            <header className="w-full flex justify-between items-center animate-in fade-in slide-in-from-top-4 duration-1000 bg-card/30 p-4 rounded-3xl border-2 border-dashed border-primary/20 backdrop-blur-sm shadow-sm">
               <Clock />
               <Settings />
             </header>
           )}
 
-          <section className="w-full">
+          <section className={`w-full transition-all duration-1000 ease-in-out ${isFocusMode ? 'scale-105' : 'scale-100'}`}>
             <FocusTimer 
               isFocusMode={isFocusMode} 
               onToggleFocusMode={toggleFocusMode} 
