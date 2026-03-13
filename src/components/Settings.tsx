@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Settings as SettingsIcon, Moon, Sun, RotateCcw } from "lucide-react";
+import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Type } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
@@ -17,6 +17,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent } from "@/components/ui/card";
+import { Slider } from "@/components/ui/slider";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export interface Preferences {
   soundAtEnd: boolean;
@@ -27,6 +29,8 @@ export interface Preferences {
   bgColor: string;
   textColor: string;
   accentColor: string;
+  fontFamily: string;
+  fontSize: number;
 }
 
 const DEFAULT_PREFS: Preferences = {
@@ -38,7 +42,17 @@ const DEFAULT_PREFS: Preferences = {
   bgColor: "#f9fafb",
   textColor: "#111827",
   accentColor: "#f3f4f6",
+  fontFamily: "Inter",
+  fontSize: 100,
 };
+
+const FONT_OPTIONS = [
+  { name: "Inter", value: "'Inter', sans-serif" },
+  { name: "Space Grotesk", value: "'Space Grotesk', sans-serif" },
+  { name: "Roboto", value: "'Roboto', sans-serif" },
+  { name: "Montserrat", value: "'Montserrat', sans-serif" },
+  { name: "System", value: "system-ui, sans-serif" },
+];
 
 const PRESET_THEMES = [
   {
@@ -125,6 +139,11 @@ export function Settings() {
     if (p.primaryColor) {
       root.style.setProperty("--ring", hexToHSL(p.primaryColor));
     }
+
+    // Typography application
+    const selectedFont = FONT_OPTIONS.find(f => f.name === p.fontFamily)?.value || DEFAULT_PREFS.fontFamily;
+    root.style.setProperty("--font-body", selectedFont);
+    root.style.fontSize = `${p.fontSize}%`;
   }, []);
 
   useEffect(() => {
@@ -158,9 +177,7 @@ export function Settings() {
       }
     }
 
-    if (['primaryColor', 'bgColor', 'textColor', 'accentColor'].includes(key)) {
-      applyTheme(newPrefs);
-    }
+    applyTheme(newPrefs);
   };
 
   const applyPreset = (colors: Partial<Preferences>) => {
@@ -280,6 +297,46 @@ export function Settings() {
               </TabsContent>
 
               <TabsContent value="theme" className="mt-0 space-y-8 animate-in fade-in slide-in-from-left-2 duration-300">
+                <section className="space-y-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-1 h-4 bg-primary rounded-full" />
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground">Typography</h3>
+                  </div>
+                  <Card className="border-none bg-muted/30 shadow-none">
+                    <CardContent className="p-4 space-y-6">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Font Family</Label>
+                        <Select value={prefs.fontFamily} onValueChange={(val) => updatePref('fontFamily', val)}>
+                          <SelectTrigger className="h-12 rounded-xl bg-background border-2">
+                            <SelectValue placeholder="Select Font" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {FONT_OPTIONS.map(font => (
+                              <SelectItem key={font.name} value={font.name} style={{ fontFamily: font.value }}>
+                                {font.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Text Size</Label>
+                          <span className="text-xs font-black text-primary">{prefs.fontSize}%</span>
+                        </div>
+                        <Slider 
+                          value={[prefs.fontSize]} 
+                          onValueChange={([val]) => updatePref('fontSize', val)} 
+                          min={80} 
+                          max={120} 
+                          step={5}
+                          className="py-2"
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </section>
+
                 <section className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-1 h-4 bg-primary rounded-full" />
