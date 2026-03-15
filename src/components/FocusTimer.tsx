@@ -4,7 +4,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Brain, Coffee as CoffeeIcon, Repeat, Target } from "lucide-react";
+import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Brain, Coffee as CoffeeIcon, Repeat, Target, ArrowRight } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
@@ -39,47 +39,46 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   const [totalElapsedFocus, setTotalElapsedFocus] = useState(0); 
   
   const wakeLockRef = useRef<any>(null);
-  const prefsRef = useRef<Preferences | null>(null);
-
-  // Read actual break duration from prefs
-  const breakMinutes = prefsRef.current?.breakMinutes || 5;
-  const currentTotal = (mode === 'work' ? workMinutes : breakMinutes) * 60;
-  const progress = isCountingUp ? 100 : (currentTotal > 0 ? (remaining / currentTotal) * 100 : 0);
-  
-  const radius = 90;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (progress / 100) * circumference;
+  const [breakMinutes, setBreakMinutes] = useState(5);
 
   useEffect(() => {
     const saved = localStorage.getItem("vibeFocusSessions");
     if (saved) setSessions(parseInt(saved));
     
-    const savedPrefs = localStorage.getItem("vibeFocusPrefs");
-    if (savedPrefs) prefsRef.current = JSON.parse(savedPrefs);
-
-    if (Notification.permission === "default" && prefsRef.current?.showNotifications) {
-      Notification.requestPermission();
-    }
-
-    const handleStorage = () => {
-      const refreshedPrefs = localStorage.getItem("vibeFocusPrefs");
-      if (refreshedPrefs) prefsRef.current = JSON.parse(refreshedPrefs);
+    const handleSync = () => {
+      const savedPrefs = localStorage.getItem("vibeFocusPrefs");
+      if (savedPrefs) {
+        try {
+          const parsed = JSON.parse(savedPrefs);
+          setBreakMinutes(parsed.breakMinutes || 5);
+        } catch (e) {}
+      }
     };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    
+    handleSync();
+    window.addEventListener('storage', handleSync);
+    return () => window.removeEventListener('storage', handleSync);
   }, []);
 
   const playSfx = useCallback((url: string) => {
     try {
-      if (!prefsRef.current?.soundAtEnd) return;
+      const savedPrefs = localStorage.getItem("vibeFocusPrefs");
+      if (!savedPrefs) return;
+      const p = JSON.parse(savedPrefs);
+      if (!p.soundAtEnd) return;
+      
       const audio = new Audio(url);
-      audio.volume = (prefsRef.current?.notificationVolume || 50) / 100;
+      audio.volume = (p.notificationVolume || 50) / 100;
       audio.play().catch(() => {});
     } catch (e) {}
   }, []);
 
   const showNotification = useCallback((title: string, body: string) => {
-    if (document.hidden && prefsRef.current?.showNotifications && Notification.permission === "granted") {
+    const savedPrefs = localStorage.getItem("vibeFocusPrefs");
+    if (!savedPrefs) return;
+    const p = JSON.parse(savedPrefs);
+    
+    if (document.hidden && p.showNotifications && Notification.permission === "granted") {
       new Notification(title, {
         body,
         icon: "https://picsum.photos/seed/focus/128/128"
@@ -117,12 +116,8 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         return next;
       });
       
-      let nextElapsed = 0;
       if (isLoopMode) {
-        setTotalElapsedFocus(prev => {
-          nextElapsed = prev + (workMinutes * 60);
-          return nextElapsed;
-        });
+        setTotalElapsedFocus(prev => prev + (workMinutes * 60));
       }
 
       const goalReached = isLoopMode && (totalElapsedFocus + (workMinutes * 60)) >= (totalGoalMinutes * 60);
@@ -141,6 +136,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         toast({ title: "Focus Complete!", description: "Great work!" });
         playSfx(SOUNDS.WORK_COMPLETE);
         showNotification("Focus Session Done", "Session completed successfully.");
+        setRemaining(workMinutes * 60);
         return;
       }
 
@@ -169,7 +165,9 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         } else {
           setRemaining(prev => {
             if (prev > 0) return prev - 1;
-            if (prefsRef.current?.countUp && !isLoopMode) {
+            const savedPrefs = localStorage.getItem("vibeFocusPrefs");
+            const p = savedPrefs ? JSON.parse(savedPrefs) : null;
+            if (p?.countUp && !isLoopMode) {
               setIsCountingUp(true);
               return 1;
             }
@@ -205,6 +203,12 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
+  const currentTotal = (mode === 'work' ? workMinutes : breakMinutes) * 60;
+  const progress = isCountingUp ? 100 : (currentTotal > 0 ? (remaining / currentTotal) * 100 : 0);
+  const radius = 90;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (progress / 100) * circumference;
+
   return (
     <Card className={`relative overflow-hidden transition-all duration-700 w-full ${isFocusMode ? 'border-none shadow-none bg-transparent' : 'border-2 shadow-xl bg-card rounded-[2.5rem] max-w-[840px] h-full flex flex-col justify-center'} ${isActive ? 'animate-active-pulse' : ''}`}>
       
@@ -219,13 +223,33 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
 
       <CardContent className={`flex flex-col items-center transition-all duration-700 ${isFocusMode ? 'p-0 justify-center gap-12' : 'p-10 pt-16 gap-8'}`}>
         
-        <div className="flex flex-col items-center gap-3 animate-in fade-in duration-1000">
+        <div className="flex flex-col items-center gap-4 animate-in fade-in duration-1000">
           <div className={`flex items-center gap-2 px-6 py-2 rounded-full border-2 backdrop-blur-md transition-colors ${mode === 'work' ? 'bg-primary/10 border-primary/30 text-primary' : 'bg-secondary/20 border-secondary/40 text-secondary-foreground'}`}>
             {mode === 'work' ? <Brain className="h-4 w-4" /> : <CoffeeIcon className="h-4 w-4" />}
             <span className="font-black uppercase tracking-[0.2em] text-[10px]">
               {mode === 'work' ? (isCountingUp ? 'Overtime' : 'Deep Work') : 'Break Time'}
             </span>
           </div>
+          
+          {isFocusMode && (
+            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest opacity-60 animate-in slide-in-from-top-2 duration-700">
+              <span className="text-muted-foreground">Upcoming</span>
+              <ArrowRight className="h-3 w-3" />
+              <div className="flex items-center gap-1.5">
+                {mode === 'work' ? (
+                  <>
+                    <CoffeeIcon className="h-3 w-3" />
+                    <span>Break • {breakMinutes}m</span>
+                  </>
+                ) : (
+                  <>
+                    <Brain className="h-3 w-3" />
+                    <span>Work • {workMinutes}m</span>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="relative flex items-center justify-center w-full max-w-[min(85vw,24rem)] aspect-square">
