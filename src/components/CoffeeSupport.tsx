@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,14 +18,34 @@ export function CoffeeSupport() {
   const [open, setOpen] = useState(false);
   const [showQR, setShowQR] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [typewriterText, setTypewriterText] = useState("");
+  const [isTypingComplete, setIsTypingComplete] = useState(false);
   
+  const fullText = "Buy a coffee for me. !!";
   const upiId = "abhi8900singh@oksbi";
   const basePrice = 99;
   const totalAmount = quantity * basePrice;
   
-  // Dynamic UPI QR Link
   const upiUri = `upi://pay?pa=${upiId}&pn=Abhi&am=${totalAmount}&cu=INR`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(upiUri)}`;
+
+  useEffect(() => {
+    let i = 0;
+    setIsTypingComplete(false);
+    setTypewriterText("");
+    
+    const interval = setInterval(() => {
+      if (i < fullText.length) {
+        setTypewriterText(fullText.substring(0, i + 1));
+        i++;
+      } else {
+        clearInterval(interval);
+        setTimeout(() => setIsTypingComplete(true), 500);
+      }
+    }, 80);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const increment = () => setQuantity(prev => prev + 1);
   const decrement = () => setQuantity(prev => Math.max(1, prev - 1));
@@ -36,12 +56,31 @@ export function CoffeeSupport() {
       if (!val) setShowQR(false);
     }}>
       <DialogTrigger asChild>
-        <Button 
-          className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-3xl bg-[#f59e0b] hover:bg-[#d97706] text-white z-50 border-4 border-background transition-all hover:scale-110 active:scale-95 animate-coffee-pulse" 
-          size="icon"
-        >
-          <Coffee className="h-7 w-7" />
-        </Button>
+        <div className="fixed bottom-8 right-8 z-50 group">
+          {/* Circular Text SVG */}
+          <div className={`absolute inset-[-40px] pointer-events-none transition-all duration-1000 ${isTypingComplete ? 'animate-spin-slow group-hover:animate-spin-fast' : ''}`}>
+            <svg viewBox="0 0 160 160" className="w-full h-full overflow-visible">
+              <path
+                id="textPath"
+                d="M 80, 80 m -55, 0 a 55,55 0 1,1 110,0 a 55,55 0 1,1 -110,0"
+                fill="none"
+              />
+              <text className="text-[11px] font-black uppercase tracking-[0.2em] fill-primary/70 dark:fill-primary/50">
+                <textPath href="#textPath" startOffset="0%">
+                  {typewriterText}
+                </textPath>
+              </text>
+            </svg>
+          </div>
+
+          <Button 
+            className="h-16 w-16 rounded-full shadow-3xl bg-[#f59e0b] hover:bg-[#d97706] text-white border-4 border-background transition-all hover:scale-110 active:scale-95 animate-coffee-pulse group-hover:shadow-[0_0_30px_rgba(245,158,11,0.4)]" 
+            size="icon"
+            aria-label="Support the developer by buying a coffee"
+          >
+            <Coffee className="h-7 w-7 transition-transform duration-300 group-hover:scale-110" />
+          </Button>
+        </div>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[400px] overflow-hidden rounded-[2.5rem] border-2 shadow-3xl bg-background">
         <DialogHeader>

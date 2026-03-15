@@ -68,15 +68,24 @@ export function TaskList({ isFocusMode }: TaskListProps) {
         </CardTitle>
       </CardHeader>
       <CardContent className="p-8 pt-0 flex-1 flex flex-col gap-6 overflow-hidden">
-        <div className="flex gap-3">
-          <Input
-            value={newTaskTitle}
-            onChange={(e) => setNewTaskTitle(e.target.value)}
-            placeholder="What's next?"
-            onKeyDown={(e) => e.key === 'Enter' && handleAddTask()}
-            className="h-12 text-sm rounded-xl font-bold border-2 bg-muted/30 focus-visible:ring-primary shadow-sm px-4"
-          />
-          <Button onClick={handleAddTask} className="h-12 w-12 shrink-0 rounded-xl shadow-lg border-2 border-primary/50" size="icon">
+        {/* Input Wrapper with precise flex alignment */}
+        <div className="flex items-center gap-3 w-full group">
+          <div className="relative flex-1">
+            <Input
+              value={newTaskTitle}
+              onChange={(e) => setNewTaskTitle(e.target.value)}
+              placeholder="What's next?"
+              onKeyDown={(e) => e.key === 'Enter' && handleAddTask()}
+              className="h-12 w-full text-sm rounded-xl font-bold border-2 bg-muted/30 focus-visible:ring-primary focus-visible:ring-offset-0 focus-visible:border-primary transition-all duration-300 shadow-sm px-4 pr-10 hover:bg-muted/40"
+            />
+            <div className="absolute inset-0 rounded-xl pointer-events-none group-focus-within:ring-2 group-focus-within:ring-primary/20 transition-all duration-300" />
+          </div>
+          <Button 
+            onClick={handleAddTask} 
+            className="h-12 w-12 shrink-0 rounded-xl shadow-lg border-2 border-primary/50 bg-primary hover:scale-105 transition-transform" 
+            size="icon"
+            disabled={!newTaskTitle.trim()}
+          >
             <Plus className="h-6 w-6" />
           </Button>
         </div>
