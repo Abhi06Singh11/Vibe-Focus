@@ -58,7 +58,7 @@ export function CoffeeSupport() {
     }}>
       <DialogTrigger asChild>
         <div className="fixed bottom-8 right-8 z-50 group">
-          <div className={`absolute inset-[-40px] pointer-events-none ${isTypingComplete ? 'animate-spin-slow' : ''}`}>
+          <div className="absolute inset-[-40px] pointer-events-none animate-spin-slow">
             <svg viewBox="0 0 160 160" className="w-full h-full overflow-visible">
               <path
                 id="textPath"
@@ -111,14 +111,16 @@ export function CoffeeSupport() {
                 </div>
 
                 <div className="bg-primary/5 rounded-[2.5rem] border-2 border-primary/10 p-8 sm:p-10 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
-                  <div className="text-center sm:text-left space-y-1">
-                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">Price Per Cup</span>
-                    <span className="text-2xl font-black text-foreground/80 tabular-nums">₹{basePrice}</span>
-                  </div>
-                  <div className="hidden sm:block w-px h-16 bg-primary/10" />
-                  <div className="text-center sm:text-right space-y-1">
-                    <span className="text-[10px] font-black text-primary/70 uppercase tracking-widest block">Total Contribution</span>
-                    <span className="text-5xl font-black text-primary tabular-nums leading-none">₹{totalAmount}</span>
+                  <div className="flex-1 flex flex-row items-center justify-between w-full gap-4">
+                    <div className="text-left space-y-1">
+                      <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">Price Per Cup</span>
+                      <span className="text-2xl font-black text-foreground/80 tabular-nums">₹{basePrice}</span>
+                    </div>
+                    <div className="w-px h-12 bg-primary/10 hidden sm:block" />
+                    <div className="text-right space-y-1">
+                      <span className="text-[10px] font-black text-primary/70 uppercase tracking-widest block">Total Contribution</span>
+                      <span className="text-5xl font-black text-primary tabular-nums leading-none">₹{totalAmount}</span>
+                    </div>
                   </div>
                 </div>
 

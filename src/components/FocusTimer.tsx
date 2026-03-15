@@ -114,11 +114,17 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         return next;
       });
       
+      let currentElapsed = 0;
       if (isLoopMode) {
-        setTotalElapsedFocus(prev => prev + (workMinutes * 60));
+        setTotalElapsedFocus(prev => {
+          currentElapsed = prev + (workMinutes * 60);
+          return currentElapsed;
+        });
       }
 
-      const goalReached = isLoopMode && (totalElapsedFocus + (workMinutes * 60)) >= (totalGoalMinutes * 60);
+      // We use a local calculation for the goal check to ensure immediate feedback
+      const nextElapsedLocal = isLoopMode ? (totalElapsedFocus + (workMinutes * 60)) : 0;
+      const goalReached = isLoopMode && nextElapsedLocal >= (totalGoalMinutes * 60);
 
       if (goalReached) {
         setIsActive(false);
@@ -128,7 +134,6 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         return;
       }
 
-      // BREAK FEATURE ONLY FOR FOCUS MODE
       if (!isFocusMode) {
         setIsActive(false);
         toast({ title: "Focus Complete!", description: "Great work!" });
