@@ -82,7 +82,7 @@ export function CoffeeSupport() {
           </Button>
         </div>
       </DialogTrigger>
-      <DialogContent className="w-[95vw] sm:w-[90vw] md:max-w-[650px] lg:max-w-[700px] max-h-[90vh] sm:max-h-[85vh] rounded-[2.5rem] p-0 overflow-hidden border-2 shadow-3xl bg-background flex flex-col animate-in fade-in zoom-in-95 duration-300">
+      <DialogContent className="w-[95vw] sm:w-[90vw] md:max-w-[650px] lg:max-w-[700px] h-[90vh] sm:h-[85vh] rounded-[2.5rem] p-0 overflow-hidden border-2 shadow-3xl bg-background flex flex-col animate-in fade-in zoom-in-95 duration-300">
         <div className="p-6 sm:p-8 bg-muted/40 border-b-2 shrink-0">
           <DialogHeader>
             <DialogTitle className="font-headline text-2xl sm:text-3xl font-black flex items-center gap-3">
@@ -91,8 +91,8 @@ export function CoffeeSupport() {
           </DialogHeader>
         </div>
         
-        <ScrollArea className="flex-1">
-          <div className="p-6 sm:p-10">
+        <ScrollArea className="flex-1 min-h-0">
+          <div className="p-6 sm:p-10 pb-16">
             {!showQR ? (
               <div className="space-y-8">
                 <div className="space-y-4">
