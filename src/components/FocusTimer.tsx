@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -16,6 +17,13 @@ interface FocusTimerProps {
 }
 
 type TimerMode = 'work' | 'break';
+
+const SOUNDS = {
+  WORK_START: "https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3",
+  WORK_COMPLETE: "https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3",
+  BREAK_START: "https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3",
+  TRANSITION: "https://assets.mixkit.co/active_storage/sfx/2569/2569-preview.mp3",
+};
 
 export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) {
   const [workMinutes, setWorkMinutes] = useState(25);
@@ -37,7 +45,6 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   const currentTotal = (mode === 'work' ? workMinutes : breakMinutes) * 60;
   const progress = isCountingUp ? 100 : (currentTotal > 0 ? (remaining / currentTotal) * 100 : 0);
   
-  // Use a fixed radius for viewBox-based SVG
   const radius = 90;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (progress / 100) * circumference;
@@ -48,40 +55,25 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
     
     const savedPrefs = localStorage.getItem("vibeFocusPrefs");
     if (savedPrefs) prefsRef.current = JSON.parse(savedPrefs);
-  }, []);
 
-  const playNotificationSound = useCallback((freq = 440) => {
-    try {
-      const prefs = prefsRef.current;
-      if (!prefs || !prefs.soundAtEnd) return;
-
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-
-      oscillator.frequency.value = freq;
-      oscillator.type = prefs.notificationTone || "sine";
-
-      const volume = (prefs.notificationVolume || 50) / 100;
-
-      gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-      gainNode.gain.linearRampToValueAtTime(0.1 * volume, audioContext.currentTime + 0.01);
-      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.5);
-
-      oscillator.start(audioContext.currentTime);
-      oscillator.stop(audioContext.currentTime + 0.5);
-    } catch (e) {
-      // Silent fail for audio context issues
+    if (Notification.permission === "default" && prefsRef.current?.showNotifications) {
+      Notification.requestPermission();
     }
   }, []);
 
-  const showNotification = useCallback((msg: string) => {
+  const playSfx = useCallback((url: string) => {
+    try {
+      if (!prefsRef.current?.soundAtEnd) return;
+      const audio = new Audio(url);
+      audio.volume = (prefsRef.current?.notificationVolume || 50) / 100;
+      audio.play().catch(() => {});
+    } catch (e) {}
+  }, []);
+
+  const showNotification = useCallback((title: string, body: string) => {
     if (document.hidden && prefsRef.current?.showNotifications && Notification.permission === "granted") {
-      new Notification("Focus Session Update", {
-        body: msg,
+      new Notification(title, {
+        body,
         icon: "https://picsum.photos/seed/focus/128/128"
       });
     }
@@ -89,11 +81,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
 
   const toggleWakeLock = async () => {
     if (typeof window === 'undefined' || !('wakeLock' in navigator)) {
-      toast({
-        title: "Not Supported",
-        description: "Wake Lock is not supported in this browser.",
-        variant: "destructive"
-      });
+      toast({ title: "Not Supported", description: "Wake Lock not supported.", variant: "destructive" });
       return;
     }
 
@@ -101,16 +89,14 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       if (!isWakeLocked) {
         wakeLockRef.current = await (navigator as any).wakeLock.request('screen');
         setIsWakeLocked(true);
-        toast({ title: "Wake Locked", description: "Screen will stay awake." });
+        toast({ title: "Wake Locked" });
       } else {
-        if (wakeLockRef.current) {
-          await wakeLockRef.current.release();
-          wakeLockRef.current = null;
-        }
+        if (wakeLockRef.current) await wakeLockRef.current.release();
+        wakeLockRef.current = null;
         setIsWakeLocked(false);
         toast({ title: "Wake Released" });
       }
-    } catch (err: any) {
+    } catch (err) {
       setIsWakeLocked(false);
     }
   };
@@ -136,23 +122,26 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       if (goalReached) {
         setIsActive(false);
         toast({ title: "Goal Achieved!", description: "Total focus duration completed." });
-        playNotificationSound(1046.50); 
+        playSfx(SOUNDS.WORK_COMPLETE);
+        showNotification("Goal Achieved!", "You've reached your focus goal for today.");
         return;
       }
 
-      toast({ title: "Focus Complete!", description: "Take a break." });
-      showNotification("Time to take a break.");
+      toast({ title: "Focus Complete!", description: "Time for a break." });
+      showNotification("Focus Session Done", "Time to step away and recharge.");
+      playSfx(SOUNDS.WORK_COMPLETE);
       setMode('break');
       setRemaining(breakMinutes * 60);
-      playNotificationSound(880); 
+      playSfx(SOUNDS.BREAK_START);
     } else {
       toast({ title: "Break Finished!", description: "Ready to work?" });
-      showNotification("Break finished! Ready to focus?");
+      showNotification("Break Finished", "Ready for another focus session?");
+      playSfx(SOUNDS.WORK_COMPLETE);
       setMode('work');
       setRemaining(workMinutes * 60);
-      playNotificationSound(1318.51); 
+      playSfx(SOUNDS.WORK_START);
     }
-  }, [mode, isLoopMode, workMinutes, breakMinutes, totalElapsedFocus, totalGoalMinutes, playNotificationSound, showNotification]);
+  }, [mode, isLoopMode, workMinutes, breakMinutes, totalElapsedFocus, totalGoalMinutes, playSfx, showNotification]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -162,29 +151,28 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
           setRemaining(prev => prev + 1);
         } else {
           setRemaining(prev => {
-            if (prev > 0) {
-              if (prev <= 11 && prev > 1 && prefsRef.current?.soundLast10) {
-                playNotificationSound(330);
-              }
-              return prev - 1;
-            } else {
-              if (prefsRef.current?.countUp && !isLoopMode) {
-                setIsCountingUp(true);
-                playNotificationSound(440);
-                return 1;
-              } else {
-                handleSessionComplete();
-                return 0;
-              }
+            if (prev > 0) return prev - 1;
+            if (prefsRef.current?.countUp && !isLoopMode) {
+              setIsCountingUp(true);
+              return 1;
             }
+            handleSessionComplete();
+            return 0;
           });
         }
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isActive, isCountingUp, handleSessionComplete, isLoopMode, playNotificationSound]);
+  }, [isActive, isCountingUp, handleSessionComplete, isLoopMode]);
 
-  const handleStart = () => setIsActive(true);
+  useEffect(() => {
+    playSfx(SOUNDS.TRANSITION);
+  }, [isFocusMode, playSfx]);
+
+  const handleStart = () => {
+    setIsActive(true);
+    playSfx(SOUNDS.WORK_START);
+  };
   const handlePause = () => setIsActive(false);
   const handleReset = () => {
     setIsActive(false);
@@ -200,18 +188,13 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   };
 
   return (
-    <Card className={`relative overflow-hidden transition-all duration-700 w-full ${isFocusMode ? 'border-none shadow-none bg-transparent' : 'border-2 shadow-xl bg-card rounded-[2.5rem] max-w-[840px] h-full flex flex-col justify-center'}`}>
+    <Card className={`relative overflow-hidden transition-all duration-700 w-full ${isFocusMode ? 'border-none shadow-none bg-transparent' : 'border-2 shadow-xl bg-card rounded-[2.5rem] max-w-[840px] h-full flex flex-col justify-center'} ${isActive ? 'animate-active-pulse' : ''}`}>
       
       {!isFocusMode && (
         <div className="absolute top-6 right-6 z-10">
           <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border-2 shadow-sm transition-all duration-300 ${isWakeLocked ? 'bg-primary border-primary text-primary-foreground' : 'bg-muted/50 border-muted text-muted-foreground'}`}>
             <Label htmlFor="wake-toggle" className="text-[9px] font-black uppercase tracking-widest cursor-pointer">Wake Lock</Label>
-            <Switch 
-              id="wake-toggle"
-              checked={isWakeLocked}
-              onCheckedChange={toggleWakeLock}
-              className="scale-[0.7]"
-            />
+            <Switch id="wake-toggle" checked={isWakeLocked} onCheckedChange={toggleWakeLock} className="scale-[0.7]" />
           </div>
         </div>
       )}
@@ -229,29 +212,8 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
 
         <div className="relative flex items-center justify-center w-full max-w-[min(85vw,24rem)] aspect-square">
           <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90 transition-all duration-1000 overflow-visible">
-            <circle
-              cx="100"
-              cy="100"
-              r={radius}
-              stroke="currentColor"
-              strokeWidth={isFocusMode ? "3" : "8"}
-              fill="transparent"
-              className="text-muted/20"
-            />
-            <circle
-              cx="100"
-              cy="100"
-              r={radius}
-              stroke="currentColor"
-              strokeWidth={isFocusMode ? "3" : "8"}
-              fill="transparent"
-              strokeDasharray={circumference}
-              style={{ 
-                strokeDashoffset: strokeDashoffset,
-                transition: isActive ? 'stroke-dashoffset 1s linear' : 'stroke-dashoffset 0.5s ease-out'
-              }}
-              className={`${mode === 'work' ? (isCountingUp ? 'text-destructive' : 'text-primary') : 'text-secondary'} transition-all`}
-            />
+            <circle cx="100" cy="100" r={radius} stroke="currentColor" strokeWidth={isFocusMode ? "3" : "8"} fill="transparent" className="text-muted/20" />
+            <circle cx="100" cy="100" r={radius} stroke="currentColor" strokeWidth={isFocusMode ? "3" : "8"} fill="transparent" strokeDasharray={circumference} style={{ strokeDashoffset: strokeDashoffset, transition: isActive ? 'stroke-dashoffset 1s linear' : 'stroke-dashoffset 0.5s ease-out' }} className={`${mode === 'work' ? (isCountingUp ? 'text-destructive' : 'text-primary') : 'text-secondary'} transition-all`} />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <span className={`font-headline ${isFocusMode ? 'text-7xl sm:text-9xl' : 'text-5xl sm:text-7xl'} font-black tabular-nums tracking-tighter transition-all ${isCountingUp ? 'text-destructive animate-pulse' : ''}`}>
@@ -264,10 +226,8 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
           <div className="flex flex-col gap-6 w-full max-w-[400px] animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="flex items-center justify-between bg-muted/30 p-4 rounded-2xl border-2 border-dashed border-primary/20 shadow-inner">
               <div className="space-y-0.5">
-                <Label htmlFor="loop-toggle" className="text-xs font-black flex items-center gap-1.5">
-                  <Repeat className="h-4 w-4" /> LOOP MODE
-                </Label>
-                <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest">Auto-repeat cycles</p>
+                <Label htmlFor="loop-toggle" className="text-xs font-black flex items-center gap-1.5"><Repeat className="h-4 w-4" /> LOOP MODE</Label>
+                <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">Auto-repeat cycles</p>
               </div>
               <Switch id="loop-toggle" checked={isLoopMode} onCheckedChange={setIsLoopMode} className="scale-[0.9]" />
             </div>
@@ -275,31 +235,16 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
             <div className={`grid ${isLoopMode ? 'grid-cols-3' : 'grid-cols-2'} gap-4 transition-all duration-500`}>
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Focus</Label>
-                <Input 
-                  type="number" 
-                  value={workMinutes} 
-                  onChange={(e) => { const v = Math.max(1, parseInt(e.target.value) || 1); setWorkMinutes(v); if(mode==='work') setRemaining(v*60); }}
-                  className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm"
-                />
+                <Input type="number" value={workMinutes} onChange={(e) => { const v = Math.max(1, parseInt(e.target.value) || 1); setWorkMinutes(v); if(mode==='work') setRemaining(v*60); }} className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Break</Label>
-                <Input 
-                  type="number" 
-                  value={breakMinutes} 
-                  onChange={(e) => { const v = Math.max(1, parseInt(e.target.value) || 1); setBreakMinutes(v); if(mode==='break') setRemaining(v*60); }}
-                  className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm"
-                />
+                <Input type="number" value={breakMinutes} onChange={(e) => { const v = Math.max(1, parseInt(e.target.value) || 1); setBreakMinutes(v); if(mode==='break') setRemaining(v*60); }} className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm" />
               </div>
               {isLoopMode && (
                 <div className="space-y-1.5 animate-in slide-in-from-right-2 fade-in">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Goal</Label>
-                  <Input 
-                    type="number" 
-                    value={totalGoalMinutes} 
-                    onChange={(e) => setTotalGoalMinutes(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm"
-                  />
+                  <Input type="number" value={totalGoalMinutes} onChange={(e) => setTotalGoalMinutes(Math.max(1, parseInt(e.target.value) || 1))} className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm" />
                 </div>
               )}
             </div>

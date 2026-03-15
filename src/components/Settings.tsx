@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useCallback } from "react";
@@ -9,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music, Clock as ClockIcon } from "lucide-react";
+import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music, Clock as ClockIcon, Bell } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
@@ -184,18 +185,13 @@ export function Settings() {
     const text = p.textColor || DEFAULT_PREFS.textColor;
     const accent = p.accentColor || DEFAULT_PREFS.accentColor;
     
-    // Always apply font family and size
     const selectedFont = FONT_OPTIONS.find(f => f.name === p.fontFamily)?.value || DEFAULT_PREFS.fontFamily;
     root.style.setProperty("--font-body", selectedFont);
     root.style.fontSize = `${p.fontSize}%`;
-
-    // Always set Primary and Ring
     root.style.setProperty("--primary", hexToHSL(primary));
     root.style.setProperty("--ring", hexToHSL(primary));
 
     if (isDark) {
-      // In Dark Mode, we force standard dark colors but keep the primary
-      // This ensures presets (which are mostly light-mode) don't break accessibility
       root.style.setProperty("--background", "222.2 84% 4.9%");
       root.style.setProperty("--foreground", "210 40% 98%");
       root.style.setProperty("--card", "222.2 84% 4.9%");
@@ -211,37 +207,19 @@ export function Settings() {
       root.style.setProperty("--border", "217.2 32.6% 25%");
       root.style.setProperty("--input", "217.2 32.6% 25%");
     } else {
-      // In Light Mode, we use the user's color choices
-      const isDefaultColors = 
-        primary === DEFAULT_PREFS.primaryColor &&
-        bg === DEFAULT_PREFS.bgColor &&
-        text === DEFAULT_PREFS.textColor &&
-        accent === DEFAULT_PREFS.accentColor;
-
-      if (isDefaultColors) {
-        // Clear inline styles to let global.css defaults take over
-        const propsToClear = [
-          "--background", "--foreground", "--accent", 
-          "--card", "--popover", "--card-foreground", "--popover-foreground",
-          "--secondary-foreground", "--muted-foreground", "--secondary",
-          "--muted", "--border", "--input"
-        ];
-        propsToClear.forEach(prop => root.style.removeProperty(prop));
-      } else {
-        root.style.setProperty("--background", hexToHSL(bg));
-        root.style.setProperty("--foreground", hexToHSL(text));
-        root.style.setProperty("--accent", hexToHSL(accent));
-        root.style.setProperty("--card", hexToHSL(bg));
-        root.style.setProperty("--popover", hexToHSL(bg));
-        root.style.setProperty("--card-foreground", hexToHSL(text));
-        root.style.setProperty("--popover-foreground", hexToHSL(text));
-        root.style.setProperty("--secondary", hexToHSL(accent));
-        root.style.setProperty("--muted", hexToHSL(accent));
-        root.style.setProperty("--border", hexToHSL(accent));
-        root.style.setProperty("--input", hexToHSL(accent));
-        root.style.setProperty("--secondary-foreground", hexToHSL(text));
-        root.style.setProperty("--muted-foreground", hexToHSL(text));
-      }
+      root.style.setProperty("--background", hexToHSL(bg));
+      root.style.setProperty("--foreground", hexToHSL(text));
+      root.style.setProperty("--accent", hexToHSL(accent));
+      root.style.setProperty("--card", hexToHSL(bg));
+      root.style.setProperty("--popover", hexToHSL(bg));
+      root.style.setProperty("--card-foreground", hexToHSL(text));
+      root.style.setProperty("--popover-foreground", hexToHSL(text));
+      root.style.setProperty("--secondary", hexToHSL(accent));
+      root.style.setProperty("--muted", hexToHSL(accent));
+      root.style.setProperty("--border", hexToHSL(accent));
+      root.style.setProperty("--input", hexToHSL(accent));
+      root.style.setProperty("--secondary-foreground", hexToHSL(text));
+      root.style.setProperty("--muted-foreground", hexToHSL(text));
     }
   }, []);
 
@@ -253,13 +231,10 @@ export function Settings() {
         const parsed = JSON.parse(savedPrefs);
         currentPrefs = { ...DEFAULT_PREFS, ...parsed };
         setPrefs(currentPrefs);
-      } catch (e) {
-        // Silent fail
-      }
+      } catch (e) {}
     }
     applyTheme(currentPrefs);
     
-    // Re-apply theme when storage event fires (e.g. from ThemeToggle)
     const handleSync = () => {
       const refreshedPrefs = localStorage.getItem("vibeFocusPrefs");
       if (refreshedPrefs) {
@@ -320,10 +295,22 @@ export function Settings() {
                 <section className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-1.5 h-4 bg-primary rounded-full" />
-                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Display Options</h3>
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Notifications</h3>
                   </div>
                   <Card className="border-2 bg-muted/20 shadow-none border-dashed">
-                    <CardContent className="p-4 sm:p-5 space-y-4">
+                    <CardContent className="p-4 sm:p-5 space-y-6">
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label htmlFor="browser-notify" className="text-sm font-bold">Browser Notifications</Label>
+                          <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">Alerts when app is in background</p>
+                        </div>
+                        <Switch 
+                          id="browser-notify" 
+                          checked={prefs.showNotifications} 
+                          onCheckedChange={(val) => updatePref('showNotifications', val)} 
+                        />
+                      </div>
+                      <Separator className="bg-border/50" />
                       <div className="space-y-2">
                         <div className="flex items-center gap-2 mb-1">
                           <ClockIcon className="h-4 w-4 text-muted-foreground" />
@@ -349,7 +336,7 @@ export function Settings() {
                 <section className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-1.5 h-4 bg-primary rounded-full" />
-                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Sound Notifications</h3>
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Sound Options</h3>
                   </div>
                   <Card className="border-2 bg-muted/20 shadow-none border-dashed">
                     <CardContent className="p-4 sm:p-5 space-y-6">
