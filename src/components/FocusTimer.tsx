@@ -1,9 +1,8 @@
-
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Brain, Coffee as CoffeeIcon, Repeat, Target, ArrowRight, Clock, Info } from "lucide-react";
+import { Play, Pause, RotateCcw, Brain, Coffee as CoffeeIcon, Repeat, Target, ArrowRight, Clock, Maximize } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,7 +30,6 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   const [remaining, setRemaining] = useState(25 * 60);
   const [isActive, setIsActive] = useState(false);
   const [sessions, setSessions] = useState(0);
-  const [isWakeLocked, setIsWakeLocked] = useState(false);
   const [isCountingUp, setIsCountingUp] = useState(false);
   
   const [isLoopMode, setIsLoopMode] = useState(false);
@@ -91,28 +89,6 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       });
     }
   }, []);
-
-  const toggleWakeLock = async () => {
-    if (typeof window === 'undefined' || !('wakeLock' in navigator)) {
-      toast({ title: "Not Supported", description: "Wake Lock not supported.", variant: "destructive" });
-      return;
-    }
-
-    try {
-      if (!isWakeLocked) {
-        wakeLockRef.current = await (navigator as any).wakeLock.request('screen');
-        setIsWakeLocked(true);
-        toast({ title: "Wake Locked" });
-      } else {
-        if (wakeLockRef.current) await wakeLockRef.current.release();
-        wakeLockRef.current = null;
-        setIsWakeLocked(false);
-        toast({ title: "Wake Released" });
-      }
-    } catch (err) {
-      setIsWakeLocked(false);
-    }
-  };
 
   const handleSessionComplete = useCallback(() => {
     if (mode === 'work') {
@@ -220,8 +196,9 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
     setMode('work');
   };
 
-  const updateDuration = (val: number) => {
-    const clampedVal = Math.max(1, val);
+  const updateDuration = (hours: number, mins: number) => {
+    const totalMinutes = (hours * 60) + mins;
+    const clampedVal = Math.max(1, totalMinutes);
     const saved = localStorage.getItem("vibeFocusPrefs");
     const prefs = saved ? JSON.parse(saved) : {};
     
@@ -232,8 +209,13 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   };
 
   const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
+    
+    if (h > 0) {
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
@@ -243,18 +225,12 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (progress / 100) * circumference;
 
+  const currentHours = Math.floor(workMinutes / 60);
+  const currentMins = workMinutes % 60;
+
   return (
     <Card className={`relative overflow-hidden transition-all duration-700 w-full ${isFocusMode ? 'border-none shadow-none bg-transparent' : 'border-2 shadow-xl bg-card rounded-[2.5rem] max-w-[840px] h-full flex flex-col justify-center'} ${isActive ? 'animate-active-pulse' : ''}`}>
       
-      {!isFocusMode && (
-        <div className="absolute top-6 right-6 z-10">
-          <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border-2 shadow-sm transition-all duration-300 ${isWakeLocked ? 'bg-primary border-primary text-primary-foreground' : 'bg-muted/50 border-muted text-muted-foreground'}`}>
-            <Label htmlFor="wake-toggle" className="text-[9px] font-black uppercase tracking-widest cursor-pointer">Wake Lock</Label>
-            <Switch id="wake-toggle" checked={isWakeLocked} onCheckedChange={toggleWakeLock} className="scale-[0.7]" />
-          </div>
-        </div>
-      )}
-
       <CardContent className={`flex flex-col items-center transition-all duration-700 ${isFocusMode ? 'p-0 justify-center gap-12' : 'p-10 pt-16 gap-8'}`}>
         
         <div className="flex flex-col items-center gap-4 animate-in fade-in duration-1000">
@@ -272,7 +248,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
                   <span className="text-muted-foreground">Status</span>
                   <ArrowRight className="h-3 w-3" />
                   <div className="flex items-center gap-1.5">
-                    <span className="text-foreground">{mode === 'work' ? `Deep Work | ${workMinutes}m` : `Break | ${breakMinutes}m`}</span>
+                    <span className="text-foreground">{mode === 'work' ? `Deep Work | ${currentHours > 0 ? `${currentHours}h ` : ''}${currentMins}m` : `Break | ${breakMinutes}m`}</span>
                   </div>
                  </div>
                  
@@ -283,14 +259,14 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
                        <span className="text-[9px] font-black">NEXT: BREAK • {breakMinutes}M</span>
                      </div>
                      <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest text-center">
-                       After {workMinutes} minutes of focus, a {breakMinutes}-minute break is available.
+                       After focus, a {breakMinutes}-minute break is available.
                      </p>
                    </div>
                  )}
                </div>
              ) : (
                <div className="flex items-center gap-4 text-muted-foreground">
-                  <span className="flex items-center gap-1.5"><Target className="h-3 w-3" /> {workMinutes}m Focus Duration</span>
+                  <span className="flex items-center gap-1.5"><Target className="h-3 w-3" /> {currentHours > 0 ? `${currentHours}h ` : ''}{currentMins}m Focus Duration</span>
                </div>
              )}
           </div>
@@ -302,7 +278,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
             <circle cx="100" cy="100" r={radius} stroke="currentColor" strokeWidth={isFocusMode ? "3" : "8"} fill="transparent" strokeDasharray={circumference} style={{ strokeDashoffset: strokeDashoffset, transition: isActive ? 'stroke-dashoffset 1s linear' : 'stroke-dashoffset 0.5s ease-out' }} className={`${mode === 'work' ? (isCountingUp ? 'text-destructive' : 'text-primary') : 'text-secondary'} transition-all`} />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className={`font-headline ${isFocusMode ? 'text-7xl sm:text-9xl' : 'text-5xl sm:text-7xl'} font-black tabular-nums tracking-tighter transition-all ${isCountingUp ? 'text-destructive animate-pulse' : ''}`}>
+            <span className={`font-headline ${isFocusMode ? 'text-6xl sm:text-8xl' : 'text-4xl sm:text-6xl'} font-black tabular-nums tracking-tighter transition-all ${isCountingUp ? 'text-destructive animate-pulse' : ''}`}>
               {formatTime(remaining)}
             </span>
           </div>
@@ -310,16 +286,31 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
 
         {!isFocusMode && (
           <div className="flex flex-col gap-6 w-full max-w-[440px] animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <div className="space-y-1.5 w-full">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Focus Minutes</Label>
-              <div className="relative group">
-                <Target className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary pt-[1px]" />
-                <Input 
-                  type="number" 
-                  value={workMinutes} 
-                  onChange={(e) => updateDuration(parseInt(e.target.value) || 1)} 
-                  className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pl-10 pt-[5px]" 
-                />
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Focus Duration</Label>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="relative group">
+                   <Clock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" />
+                   <Input 
+                    type="number" 
+                    placeholder="Hr"
+                    value={currentHours === 0 ? "" : currentHours} 
+                    onChange={(e) => updateDuration(parseInt(e.target.value) || 0, currentMins)} 
+                    className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pl-10" 
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase opacity-30">Hours</span>
+                </div>
+                <div className="relative group">
+                  <Target className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-50" />
+                  <Input 
+                    type="number" 
+                    placeholder="Min"
+                    value={currentMins} 
+                    onChange={(e) => updateDuration(currentHours, parseInt(e.target.value) || 0)} 
+                    className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pl-10" 
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase opacity-30">Mins</span>
+                </div>
               </div>
             </div>
 
@@ -330,21 +321,6 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
               </div>
               <Switch id="loop-toggle" checked={isLoopMode} onCheckedChange={setIsLoopMode} className="scale-[0.9]" />
             </div>
-
-            {isLoopMode && (
-              <div className="space-y-1.5 animate-in slide-in-from-bottom-2 fade-in">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Daily Focus Goal (min)</Label>
-                <div className="relative group">
-                  <Clock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary pt-[1px]" />
-                  <Input 
-                    type="number" 
-                    value={totalGoalMinutes} 
-                    onChange={(e) => setTotalGoalMinutes(Math.max(1, parseInt(e.target.value) || 1))} 
-                    className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pl-10 pt-[5px]" 
-                  />
-                </div>
-              </div>
-            )}
           </div>
         )}
 

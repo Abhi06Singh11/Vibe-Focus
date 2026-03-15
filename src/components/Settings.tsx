@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useCallback } from "react";
@@ -10,7 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music, Clock as ClockIcon, Bell, Coffee, Target } from "lucide-react";
+import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music, Clock as ClockIcon, Target, Coffee, Monitor } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
@@ -169,9 +168,6 @@ export function ThemeToggle() {
         className="data-[state=checked]:bg-primary"
       />
       <Moon className={`h-4 w-4 ${isDark ? 'text-primary' : 'text-muted-foreground opacity-40'}`} />
-      <Label htmlFor="theme-switch" className="text-[9px] font-black uppercase tracking-widest pl-1 cursor-pointer hidden md:block opacity-70">
-        {isDark ? 'Dark' : 'Light'}
-      </Label>
     </div>
   );
 }
@@ -274,6 +270,9 @@ export function Settings() {
     window.dispatchEvent(new Event('storage'));
   };
 
+  const workHours = Math.floor(prefs.workMinutes / 60);
+  const workMins = prefs.workMinutes % 60;
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -309,16 +308,28 @@ export function Settings() {
                             <Target className="h-4 w-4 text-primary" />
                             <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Work Duration</Label>
                           </div>
-                          <span className="text-sm font-black text-primary">{prefs.workMinutes}m</span>
+                          <span className="text-sm font-black text-primary">{workHours > 0 ? `${workHours}h ` : ''}{workMins}m</span>
                         </div>
-                        <Slider 
-                          value={[prefs.workMinutes]} 
-                          onValueChange={([val]) => updatePref('workMinutes', val)} 
-                          min={1} 
-                          max={120} 
-                          step={1}
-                          className="py-2"
-                        />
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                             <Label className="text-[9px] uppercase tracking-widest font-black opacity-40">Hours</Label>
+                             <Input 
+                              type="number" 
+                              value={workHours} 
+                              onChange={(e) => updatePref('workMinutes', (parseInt(e.target.value) || 0) * 60 + workMins)} 
+                              className="h-10 rounded-xl bg-background border-2 font-bold"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                             <Label className="text-[9px] uppercase tracking-widest font-black opacity-40">Minutes</Label>
+                             <Input 
+                              type="number" 
+                              value={workMins} 
+                              onChange={(e) => updatePref('workMinutes', workHours * 60 + (parseInt(e.target.value) || 0))} 
+                              className="h-10 rounded-xl bg-background border-2 font-bold"
+                            />
+                          </div>
+                        </div>
                       </div>
                       
                       <div className="space-y-4">
@@ -333,16 +344,10 @@ export function Settings() {
                           value={[prefs.breakMinutes]} 
                           onValueChange={([val]) => updatePref('breakMinutes', val)} 
                           min={1} 
-                          max={30} 
+                          max={60} 
                           step={1}
                           className="py-2"
                         />
-                      </div>
-                      
-                      <div className="pt-2">
-                        <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest leading-relaxed">
-                          Note: Break cycles are active only during Focus Mode. Durations are globally applied.
-                        </p>
                       </div>
                     </CardContent>
                   </Card>
@@ -351,7 +356,7 @@ export function Settings() {
                 <section className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-1.5 h-4 bg-primary rounded-full" />
-                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Notifications</h3>
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">System</h3>
                   </div>
                   <Card className="border-2 bg-muted/20 shadow-none border-dashed">
                     <CardContent className="p-4 sm:p-5 space-y-6">

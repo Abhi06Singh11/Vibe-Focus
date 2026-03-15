@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -21,7 +20,8 @@ export default function Home() {
     setIsHeaderVisible(true);
     if (headerTimeoutRef.current) clearTimeout(headerTimeoutRef.current);
     headerTimeoutRef.current = setTimeout(() => {
-      if (!isFocusMode) {
+      // Only hide if we've scrolled down a bit
+      if (!isFocusMode && window.scrollY > 100) {
         setIsHeaderVisible(false);
       }
     }, 4000); // 4 seconds of inactivity
@@ -35,10 +35,20 @@ export default function Home() {
       }
     };
 
+    const handleScroll = () => {
+      // Show header on scroll up, hide on scroll down past threshold
+      if (window.scrollY < 50) {
+        setIsHeaderVisible(true);
+      } else {
+        resetHeaderTimer();
+      }
+    };
+
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    window.addEventListener('scroll', handleScroll);
 
     // Header activity tracking
-    const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+    const events = ['mousemove', 'mousedown', 'keydown', 'touchstart'];
     const activityHandler = () => resetHeaderTimer();
 
     if (!isFocusMode) {
@@ -48,6 +58,7 @@ export default function Home() {
 
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      window.removeEventListener('scroll', handleScroll);
       events.forEach(e => window.removeEventListener(e, activityHandler));
       if (headerTimeoutRef.current) clearTimeout(headerTimeoutRef.current);
     };
