@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Brain, Coffee as CoffeeIcon, Repeat, Target, ArrowRight, Clock } from "lucide-react";
+import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Brain, Coffee as CoffeeIcon, Repeat, Target, ArrowRight, Clock, Info } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
@@ -267,13 +267,27 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
           
           <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest opacity-60 animate-in slide-in-from-top-2 duration-700">
              {isFocusMode ? (
-               <>
-                <span className="text-muted-foreground">Status</span>
-                <ArrowRight className="h-3 w-3" />
-                <div className="flex items-center gap-1.5">
-                  <span className="text-foreground">{mode === 'work' ? `Deep Work | ${workMinutes}m` : `Break | ${breakMinutes}m`}</span>
-                </div>
-               </>
+               <div className="flex flex-col items-center gap-3">
+                 <div className="flex items-center gap-2">
+                  <span className="text-muted-foreground">Status</span>
+                  <ArrowRight className="h-3 w-3" />
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-foreground">{mode === 'work' ? `Deep Work | ${workMinutes}m` : `Break | ${breakMinutes}m`}</span>
+                  </div>
+                 </div>
+                 
+                 {mode === 'work' && (
+                   <div className="flex flex-col items-center gap-1.5 animate-in fade-in slide-in-from-bottom-2 duration-1000 delay-300">
+                     <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/10 border border-secondary/20 text-secondary-foreground">
+                       <CoffeeIcon className="h-3 w-3" />
+                       <span className="text-[9px] font-black">NEXT: BREAK • {breakMinutes}M</span>
+                     </div>
+                     <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest text-center">
+                       After {workMinutes} minutes of focus, a {breakMinutes}-minute break is available.
+                     </p>
+                   </div>
+                 )}
+               </div>
              ) : (
                <div className="flex items-center gap-4 text-muted-foreground">
                   <span className="flex items-center gap-1.5"><Target className="h-3 w-3" /> {workMinutes}m Focus Duration</span>
