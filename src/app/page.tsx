@@ -107,9 +107,12 @@ export default function Home() {
       </main>
 
       {!isFocusMode && (
-        <footer className="w-full py-4 text-center mt-auto border-t-2 bg-card/20 backdrop-blur-md">
+        <footer className="w-full py-8 text-center mt-auto border-t-2 bg-card/20 backdrop-blur-md flex flex-col items-center gap-2">
           <p className="text-muted-foreground text-[10px] uppercase tracking-[0.5em] font-black opacity-70">
             &copy; {mounted ? new Date().getFullYear() : "2025"} MYBESTGUIDE.IN. ALL RIGHTS RESERVED.
+          </p>
+          <p className="text-muted-foreground/50 text-[9px] font-medium tracking-wider">
+            Website developed by <a href="https://mybestguide.in" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors underline decoration-dotted underline-offset-2 font-bold">mybestguide</a> — Your trusted development service provider.
           </p>
         </footer>
       )}
