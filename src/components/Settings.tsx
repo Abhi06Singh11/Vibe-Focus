@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music, Clock as ClockIcon, Bell, Coffee } from "lucide-react";
+import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music, Clock as ClockIcon, Bell, Coffee, Target } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
@@ -36,6 +36,7 @@ export interface Preferences {
   fontSize: number;
   clockDisplay: 'time' | 'date' | 'dateTime';
   breakMinutes: number;
+  workMinutes: number;
 }
 
 const DEFAULT_PREFS: Preferences = {
@@ -45,14 +46,15 @@ const DEFAULT_PREFS: Preferences = {
   notificationTone: 'sine',
   countUp: false,
   showNotifications: true,
-  primaryColor: "#3b82f6",
-  bgColor: "#f9fafb",
+  primaryColor: "#4F46E5",
+  bgColor: "#F3F3FA",
   textColor: "#111827",
   accentColor: "#f3f4f6",
   fontFamily: "Inter",
   fontSize: 100,
   clockDisplay: 'time',
   breakMinutes: 5,
+  workMinutes: 25,
 };
 
 const FONT_OPTIONS = [
@@ -79,7 +81,7 @@ const CLOCK_OPTIONS = [
 const PRESET_THEMES = [
   {
     name: "Default",
-    colors: { primaryColor: "#3b82f6", bgColor: "#f9fafb", textColor: "#111827", accentColor: "#f3f4f6" }
+    colors: { primaryColor: "#4F46E5", bgColor: "#F3F3FA", textColor: "#111827", accentColor: "#f3f4f6" }
   },
   {
     name: "Midnight",
@@ -297,6 +299,58 @@ export function Settings() {
                 <section className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-1.5 h-4 bg-primary rounded-full" />
+                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Timer Durations</h3>
+                  </div>
+                  <Card className="border-2 bg-muted/20 shadow-none border-dashed">
+                    <CardContent className="p-4 sm:p-5 space-y-8">
+                       <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Target className="h-4 w-4 text-primary" />
+                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Work Duration</Label>
+                          </div>
+                          <span className="text-sm font-black text-primary">{prefs.workMinutes}m</span>
+                        </div>
+                        <Slider 
+                          value={[prefs.workMinutes]} 
+                          onValueChange={([val]) => updatePref('workMinutes', val)} 
+                          min={1} 
+                          max={120} 
+                          step={1}
+                          className="py-2"
+                        />
+                      </div>
+                      
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Coffee className="h-4 w-4 text-secondary-foreground" />
+                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Break Duration</Label>
+                          </div>
+                          <span className="text-sm font-black text-secondary-foreground">{prefs.breakMinutes}m</span>
+                        </div>
+                        <Slider 
+                          value={[prefs.breakMinutes]} 
+                          onValueChange={([val]) => updatePref('breakMinutes', val)} 
+                          min={1} 
+                          max={30} 
+                          step={1}
+                          className="py-2"
+                        />
+                      </div>
+                      
+                      <div className="pt-2">
+                        <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest leading-relaxed">
+                          Note: Break cycles are active only during Focus Mode. Durations are globally applied.
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </section>
+
+                <section className="space-y-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-1.5 h-4 bg-primary rounded-full" />
                     <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Notifications</h3>
                   </div>
                   <Card className="border-2 bg-muted/20 shadow-none border-dashed">
@@ -311,24 +365,6 @@ export function Settings() {
                           checked={prefs.showNotifications} 
                           onCheckedChange={(val) => updatePref('showNotifications', val)} 
                         />
-                      </div>
-                      <Separator className="bg-border/50" />
-                      <div className="space-y-4">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Coffee className="h-4 w-4 text-muted-foreground" />
-                          <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Break Duration (Focus Mode Only)</Label>
-                        </div>
-                        <div className="flex items-center gap-4">
-                          <Slider 
-                            value={[prefs.breakMinutes]} 
-                            onValueChange={([val]) => updatePref('breakMinutes', val)} 
-                            min={1} 
-                            max={30} 
-                            step={1}
-                            className="flex-1"
-                          />
-                          <span className="w-12 text-center font-black text-primary text-sm">{prefs.breakMinutes}m</span>
-                        </div>
                       </div>
                       <Separator className="bg-border/50" />
                       <div className="space-y-2">

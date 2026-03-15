@@ -1,8 +1,8 @@
+
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Brain, Coffee as CoffeeIcon, Repeat, Target, ArrowRight, Clock } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
@@ -48,6 +48,10 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       if (savedPrefs) {
         try {
           const parsed = JSON.parse(savedPrefs);
+          if (parsed.workMinutes !== undefined) {
+             setWorkMinutes(parsed.workMinutes);
+             if (!isActive && mode === 'work') setRemaining(parsed.workMinutes * 60);
+          }
           if (parsed.breakMinutes !== undefined) setBreakMinutes(parsed.breakMinutes);
         } catch (e) {}
       }
@@ -56,7 +60,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
     handleSync();
     window.addEventListener('storage', handleSync);
     return () => window.removeEventListener('storage', handleSync);
-  }, []);
+  }, [isActive, mode]);
 
   const playSfx = useCallback((url: string) => {
     try {
@@ -122,7 +126,6 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         });
       }
 
-      // We use a local calculation for the goal check to ensure immediate feedback
       const nextElapsedLocal = isLoopMode ? (totalElapsedFocus + (workMinutes * 60)) : 0;
       const goalReached = isLoopMode && nextElapsedLocal >= (totalGoalMinutes * 60);
 
@@ -167,7 +170,21 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
           setRemaining(prev => prev + 1);
         } else {
           setRemaining(prev => {
-            if (prev > 0) return prev - 1;
+            if (prev > 0) {
+              const next = prev - 1;
+              // Smart Pre-break notifications (2m and 1m warnings)
+              if (isFocusMode && mode === 'work' && !isCountingUp) {
+                if (next === 120) {
+                  showNotification("2 Minutes Remaining", "Your break is approaching.");
+                  playSfx(SOUNDS.TRANSITION);
+                }
+                if (next === 60) {
+                  showNotification("1 Minute Remaining", "Final push before the break!");
+                  playSfx(SOUNDS.TRANSITION);
+                }
+              }
+              return next;
+            }
             const savedPrefs = localStorage.getItem("vibeFocusPrefs");
             const p = savedPrefs ? JSON.parse(savedPrefs) : null;
             if (p?.countUp && !isLoopMode) {
@@ -181,7 +198,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isActive, isCountingUp, handleSessionComplete, isLoopMode]);
+  }, [isActive, isCountingUp, handleSessionComplete, isLoopMode, isFocusMode, mode, playSfx, showNotification]);
 
   useEffect(() => {
     playSfx(SOUNDS.TRANSITION);
@@ -198,18 +215,6 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
     setRemaining(workMinutes * 60);
     setTotalElapsedFocus(0);
     setMode('work');
-  };
-
-  const updateBreakMinutes = (val: number) => {
-    const v = Math.max(1, val);
-    setBreakMinutes(v);
-    const savedPrefs = localStorage.getItem("vibeFocusPrefs");
-    let p = {};
-    try {
-      if (savedPrefs) p = JSON.parse(savedPrefs);
-    } catch(e) {}
-    localStorage.setItem("vibeFocusPrefs", JSON.stringify({ ...p, breakMinutes: v }));
-    window.dispatchEvent(new Event('storage'));
   };
 
   const formatTime = (seconds: number) => {
@@ -246,25 +251,22 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
             </span>
           </div>
           
-          {isFocusMode && (
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest opacity-60 animate-in slide-in-from-top-2 duration-700">
-              <span className="text-muted-foreground">Upcoming</span>
-              <ArrowRight className="h-3 w-3" />
-              <div className="flex items-center gap-1.5">
-                {mode === 'work' ? (
-                  <>
-                    <CoffeeIcon className="h-3 w-3" />
-                    <span>Break • {breakMinutes}m</span>
-                  </>
-                ) : (
-                  <>
-                    <Brain className="h-3 w-3" />
-                    <span>Work • {workMinutes}m</span>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
+          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest opacity-60 animate-in slide-in-from-top-2 duration-700">
+             {isFocusMode ? (
+               <>
+                <span className="text-muted-foreground">Status</span>
+                <ArrowRight className="h-3 w-3" />
+                <div className="flex items-center gap-1.5">
+                  <span className="text-foreground">{mode === 'work' ? `Deep Work | ${workMinutes}m` : `Break | ${breakMinutes}m`}</span>
+                </div>
+               </>
+             ) : (
+               <div className="flex items-center gap-4 text-muted-foreground">
+                  <span className="flex items-center gap-1.5"><Target className="h-3 w-3" /> {workMinutes}m Work</span>
+                  <span className="flex items-center gap-1.5"><CoffeeIcon className="h-3 w-3" /> {breakMinutes}m Break</span>
+               </div>
+             )}
+          </div>
         </div>
 
         <div className="relative flex items-center justify-center w-full max-w-[min(85vw,24rem)] aspect-square">
@@ -289,33 +291,20 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
               <Switch id="loop-toggle" checked={isLoopMode} onCheckedChange={setIsLoopMode} className="scale-[0.9]" />
             </div>
 
-            <div className={`grid ${isLoopMode ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'} gap-4 transition-all duration-500`}>
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Focus Duration</Label>
+            {isLoopMode && (
+              <div className="space-y-1.5 animate-in slide-in-from-bottom-2 fade-in">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Daily Focus Goal</Label>
                 <div className="relative group">
-                   <Target className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary pt-[1px]" />
-                   <Input type="number" value={workMinutes} onChange={(e) => { const v = Math.max(1, parseInt(e.target.value) || 1); setWorkMinutes(v); if(mode==='work') setRemaining(v*60); }} className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pl-10 pt-[5px]" />
+                  <Clock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary pt-[1px]" />
+                  <Input 
+                    type="number" 
+                    value={totalGoalMinutes} 
+                    onChange={(e) => setTotalGoalMinutes(Math.max(1, parseInt(e.target.value) || 1))} 
+                    className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pl-10 pt-[5px]" 
+                  />
                 </div>
               </div>
-              
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Break Duration</Label>
-                <div className="relative group">
-                   <CoffeeIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-secondary pt-[1px]" />
-                   <Input type="number" value={breakMinutes} onChange={(e) => updateBreakMinutes(parseInt(e.target.value) || 1)} className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-secondary shadow-sm pl-10 pt-[5px]" />
-                </div>
-              </div>
-
-              {isLoopMode && (
-                <div className="space-y-1.5 animate-in slide-in-from-right-2 fade-in sm:col-span-1">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Total Goal</Label>
-                  <div className="relative group">
-                    <Clock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary pt-[1px]" />
-                    <Input type="number" value={totalGoalMinutes} onChange={(e) => setTotalGoalMinutes(Math.max(1, parseInt(e.target.value) || 1))} className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pl-10 pt-[5px]" />
-                  </div>
-                </div>
-              )}
-            </div>
+            )}
           </div>
         )}
 
