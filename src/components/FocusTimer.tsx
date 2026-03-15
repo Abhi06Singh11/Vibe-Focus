@@ -9,8 +9,6 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 
 interface FocusTimerProps {
   isFocusMode: boolean;
@@ -178,7 +176,6 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
           setRemaining(prev => {
             if (prev > 0) {
               const next = prev - 1;
-              // Smart Pre-break notifications (2m and 1m warnings)
               if (isFocusMode && mode === 'work' && !isCountingUp) {
                 if (next === 120) {
                   showNotification("2 Minutes Remaining", "Your break is approaching.");
@@ -223,20 +220,14 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
     setMode('work');
   };
 
-  const updateDuration = (type: 'work' | 'break', val: number) => {
+  const updateDuration = (val: number) => {
     const clampedVal = Math.max(1, val);
     const saved = localStorage.getItem("vibeFocusPrefs");
     const prefs = saved ? JSON.parse(saved) : {};
     
-    if (type === 'work') {
-      setWorkMinutes(clampedVal);
-      if (!isActive && mode === 'work') setRemaining(clampedVal * 60);
-      localStorage.setItem("vibeFocusPrefs", JSON.stringify({...prefs, workMinutes: clampedVal}));
-    } else {
-      setBreakMinutes(clampedVal);
-      if (!isActive && mode === 'break') setRemaining(clampedVal * 60);
-      localStorage.setItem("vibeFocusPrefs", JSON.stringify({...prefs, breakMinutes: clampedVal}));
-    }
+    setWorkMinutes(clampedVal);
+    if (!isActive && mode === 'work') setRemaining(clampedVal * 60);
+    localStorage.setItem("vibeFocusPrefs", JSON.stringify({...prefs, workMinutes: clampedVal}));
     window.dispatchEvent(new Event('storage'));
   };
 
@@ -285,8 +276,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
                </>
              ) : (
                <div className="flex items-center gap-4 text-muted-foreground">
-                  <span className="flex items-center gap-1.5"><Target className="h-3 w-3" /> {workMinutes}m Focus</span>
-                  <span className="flex items-center gap-1.5"><CoffeeIcon className="h-3 w-3" /> {breakMinutes}m Break</span>
+                  <span className="flex items-center gap-1.5"><Target className="h-3 w-3" /> {workMinutes}m Focus Duration</span>
                </div>
              )}
           </div>
@@ -306,31 +296,16 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
 
         {!isFocusMode && (
           <div className="flex flex-col gap-6 w-full max-w-[440px] animate-in fade-in slide-in-from-bottom-4 duration-700">
-            {/* Direct Time Adjustment Section */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Focus (min)</Label>
-                <div className="relative group">
-                  <Target className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary pt-[1px]" />
-                  <Input 
-                    type="number" 
-                    value={workMinutes} 
-                    onChange={(e) => updateDuration('work', parseInt(e.target.value) || 0)} 
-                    className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pl-10 pt-[5px]" 
-                  />
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Break (min)</Label>
-                <div className="relative group">
-                  <CoffeeIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary-foreground pt-[1px]" />
-                  <Input 
-                    type="number" 
-                    value={breakMinutes} 
-                    onChange={(e) => updateDuration('break', parseInt(e.target.value) || 0)} 
-                    className="bg-secondary/5 border-2 border-secondary/20 text-secondary-foreground font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-secondary shadow-sm pl-10 pt-[5px]" 
-                  />
-                </div>
+            <div className="space-y-1.5 w-full">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Focus Minutes</Label>
+              <div className="relative group">
+                <Target className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary pt-[1px]" />
+                <Input 
+                  type="number" 
+                  value={workMinutes} 
+                  onChange={(e) => updateDuration(parseInt(e.target.value) || 1)} 
+                  className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pl-10 pt-[5px]" 
+                />
               </div>
             </div>
 
@@ -344,7 +319,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
 
             {isLoopMode && (
               <div className="space-y-1.5 animate-in slide-in-from-bottom-2 fade-in">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Daily Focus Goal</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Daily Focus Goal (min)</Label>
                 <div className="relative group">
                   <Clock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary pt-[1px]" />
                   <Input 
