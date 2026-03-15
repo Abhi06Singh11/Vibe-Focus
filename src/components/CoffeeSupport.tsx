@@ -10,9 +10,10 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Coffee, Heart, QrCode, Minus, Plus } from "lucide-react";
+import { Coffee, Heart, QrCode, Minus, Plus, RotateCcw } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import Image from "next/image";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export function CoffeeSupport() {
   const [open, setOpen] = useState(false);
@@ -57,7 +58,6 @@ export function CoffeeSupport() {
     }}>
       <DialogTrigger asChild>
         <div className="fixed bottom-8 right-8 z-50 group">
-          {/* Circular Text SVG - Consistent Rotation */}
           <div className={`absolute inset-[-40px] pointer-events-none ${isTypingComplete ? 'animate-spin-slow' : ''}`}>
             <svg viewBox="0 0 160 160" className="w-full h-full overflow-visible">
               <path
@@ -82,69 +82,89 @@ export function CoffeeSupport() {
           </Button>
         </div>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[400px] overflow-hidden rounded-[2.5rem] border-2 shadow-3xl bg-background">
-        <DialogHeader>
-          <DialogTitle className="font-headline text-2xl font-black flex items-center gap-2">
-            Support Project <Heart className="h-5 w-5 text-red-500 fill-red-500" />
-          </DialogTitle>
-        </DialogHeader>
+      <DialogContent className="w-[95vw] sm:w-[90vw] md:max-w-[650px] lg:max-w-[700px] max-h-[90vh] sm:max-h-[85vh] rounded-[2.5rem] p-0 overflow-hidden border-2 shadow-3xl bg-background flex flex-col animate-in fade-in zoom-in-95 duration-300">
+        <div className="p-6 sm:p-8 bg-muted/40 border-b-2 shrink-0">
+          <DialogHeader>
+            <DialogTitle className="font-headline text-2xl sm:text-3xl font-black flex items-center gap-3">
+              Support Project <Heart className="h-6 w-6 text-red-500 fill-red-500 animate-pulse" />
+            </DialogTitle>
+          </DialogHeader>
+        </div>
         
-        {!showQR ? (
-          <div className="grid gap-6 py-4">
-            <div className="space-y-4">
-              <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">Coffee Quantity</Label>
-              <div className="flex items-center gap-4 bg-muted/40 p-3 rounded-2xl border-2 border-dashed shadow-inner">
-                <Button variant="outline" size="icon" onClick={decrement} className="rounded-full h-12 w-12 border-2 shadow-sm bg-background">
-                  <Minus className="h-5 w-5" />
-                </Button>
-                <div className="flex-1 text-center">
-                   <span className="text-4xl font-black tabular-nums">{quantity}</span>
+        <ScrollArea className="flex-1">
+          <div className="p-6 sm:p-10">
+            {!showQR ? (
+              <div className="space-y-8">
+                <div className="space-y-4">
+                  <Label className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-1">Choose Coffee Quantity</Label>
+                  <div className="flex items-center gap-6 bg-muted/30 p-4 sm:p-6 rounded-[2rem] border-2 border-dashed shadow-inner">
+                    <Button variant="outline" size="icon" onClick={decrement} className="rounded-full h-14 w-14 sm:h-16 sm:w-16 border-2 shadow-md bg-background hover:scale-105 transition-transform">
+                      <Minus className="h-6 w-6" />
+                    </Button>
+                    <div className="flex-1 text-center">
+                       <span className="text-5xl sm:text-6xl font-black tabular-nums tracking-tighter">{quantity}</span>
+                    </div>
+                    <Button variant="outline" size="icon" onClick={increment} className="rounded-full h-14 w-14 sm:h-16 sm:w-16 border-2 shadow-md bg-background hover:scale-105 transition-transform">
+                      <Plus className="h-6 w-6" />
+                    </Button>
+                  </div>
                 </div>
-                <Button variant="outline" size="icon" onClick={increment} className="rounded-full h-12 w-12 border-2 shadow-sm bg-background">
-                  <Plus className="h-5 w-5" />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="p-8 bg-primary/5 rounded-[2rem] text-center border-2 border-primary/10 shadow-sm flex flex-col justify-center">
+                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-2">Price Per Cup</span>
+                    <span className="text-2xl font-black text-foreground/80 tabular-nums">₹{basePrice}</span>
+                  </div>
+                  <div className="p-8 bg-primary/10 rounded-[2rem] text-center border-2 border-primary/20 shadow-md flex flex-col justify-center">
+                    <span className="text-[10px] font-black text-primary/70 uppercase tracking-widest block mb-2">Total Contribution</span>
+                    <span className="text-4xl font-black text-primary tabular-nums">₹{totalAmount}</span>
+                  </div>
+                </div>
+
+                <Button 
+                  className="w-full h-20 text-xl font-black gap-4 rounded-[2rem] shadow-2xl transition-all border-2 border-primary/50 hover:scale-[1.01] active:scale-95 mt-4" 
+                  onClick={() => setShowQR(true)}
+                  variant="default"
+                >
+                  <QrCode className="h-7 w-7" /> GENERATE SECURE QR
                 </Button>
               </div>
-              <div className="p-6 bg-primary/10 rounded-2xl text-center border-2 border-primary/20 shadow-sm">
-                <span className="text-xs font-black text-muted-foreground uppercase tracking-widest block mb-1">Total Contribution</span>
-                <span className="text-3xl font-black text-primary tabular-nums">₹{totalAmount}</span>
+            ) : (
+              <div className="flex flex-col items-center gap-8 py-4 animate-in fade-in zoom-in-95 duration-500">
+                <div className="bg-white p-8 rounded-[3rem] shadow-3xl border-4 border-primary/20 relative group">
+                  <div className="absolute inset-0 bg-primary/5 rounded-[3rem] blur-xl group-hover:blur-2xl transition-all opacity-50" />
+                  <Image 
+                    src={qrUrl} 
+                    alt="UPI QR Code" 
+                    width={260} 
+                    height={260}
+                    className="rounded-2xl relative z-10"
+                  />
+                </div>
+                <div className="text-center space-y-4">
+                  <div className="bg-primary/10 px-8 py-2 rounded-full border-2 border-primary/20 inline-block">
+                    <p className="text-3xl font-black text-primary tabular-nums">₹{totalAmount}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">Scan with any UPI App</p>
+                    <p className="text-[11px] font-black text-primary/60 tracking-[0.2em] bg-muted/50 py-2 px-6 rounded-full border-2 border-dashed">{upiId}</p>
+                  </div>
+                </div>
+                <Button variant="ghost" onClick={() => setShowQR(false)} className="text-[10px] font-black uppercase tracking-[0.2em] hover:bg-primary/5 text-muted-foreground transition-all rounded-full px-8 h-10 border border-transparent hover:border-primary/20">
+                  <RotateCcw className="mr-2 h-3 w-3" /> Modify Contribution
+                </Button>
               </div>
-            </div>
-
-            <Button 
-              className="w-full h-16 text-lg font-black gap-3 rounded-2xl shadow-xl transition-all border-2 border-primary/50" 
-              onClick={() => setShowQR(true)}
-              variant="default"
-            >
-              <QrCode className="h-6 w-6" /> GENERATE QR
-            </Button>
+            )}
           </div>
-        ) : (
-          <div className="flex flex-col items-center gap-6 py-6 animate-in fade-in zoom-in-95 duration-300">
-            <div className="bg-white p-6 rounded-3xl shadow-2xl border-4 border-primary/20">
-              <Image 
-                src={qrUrl} 
-                alt="UPI QR Code" 
-                width={220} 
-                height={220}
-                className="rounded-lg"
-              />
-            </div>
-            <div className="text-center space-y-2">
-              <p className="text-xl font-black text-primary">₹{totalAmount}</p>
-              <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">Scan with any UPI App</p>
-              <p className="text-[10px] font-black text-primary/60 tracking-[0.2em] mt-2 bg-muted/50 py-1 px-3 rounded-full border">{upiId}</p>
-            </div>
-            <Button variant="ghost" onClick={() => setShowQR(false)} className="text-xs font-black uppercase tracking-widest hover:bg-transparent hover:underline text-muted-foreground transition-all">
-              Modify Quantity
-            </Button>
-          </div>
-        )}
+        </ScrollArea>
 
-        <DialogFooter className="sm:justify-center text-center mt-2 border-t-2 pt-4">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-[0.4em] font-black opacity-60">
-            Thank you for your support
-          </p>
-        </DialogFooter>
+        <div className="p-6 sm:p-8 bg-muted/50 border-t-2 shrink-0 mt-auto">
+          <DialogFooter className="sm:justify-center text-center">
+            <p className="text-[11px] text-muted-foreground uppercase tracking-[0.5em] font-black opacity-60">
+              Thank you for your generous support
+            </p>
+          </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );
