@@ -4,7 +4,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Brain, Coffee as CoffeeIcon, Repeat } from "lucide-react";
+import { Play, Pause, RotateCcw, Monitor, MonitorOff, Maximize, Brain, Coffee as CoffeeIcon, Repeat, Target } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,7 +27,6 @@ const SOUNDS = {
 
 export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) {
   const [workMinutes, setWorkMinutes] = useState(25);
-  const [breakMinutes, setBreakMinutes] = useState(5);
   const [mode, setMode] = useState<TimerMode>('work');
   const [remaining, setRemaining] = useState(25 * 60);
   const [isActive, setIsActive] = useState(false);
@@ -42,6 +41,8 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   const wakeLockRef = useRef<any>(null);
   const prefsRef = useRef<Preferences | null>(null);
 
+  // Read actual break duration from prefs
+  const breakMinutes = prefsRef.current?.breakMinutes || 5;
   const currentTotal = (mode === 'work' ? workMinutes : breakMinutes) * 60;
   const progress = isCountingUp ? 100 : (currentTotal > 0 ? (remaining / currentTotal) * 100 : 0);
   
@@ -59,6 +60,13 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
     if (Notification.permission === "default" && prefsRef.current?.showNotifications) {
       Notification.requestPermission();
     }
+
+    const handleStorage = () => {
+      const refreshedPrefs = localStorage.getItem("vibeFocusPrefs");
+      if (refreshedPrefs) prefsRef.current = JSON.parse(refreshedPrefs);
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
   const playSfx = useCallback((url: string) => {
@@ -127,6 +135,15 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
         return;
       }
 
+      // BREAK FEATURE ONLY FOR FOCUS MODE
+      if (!isFocusMode) {
+        setIsActive(false);
+        toast({ title: "Focus Complete!", description: "Great work!" });
+        playSfx(SOUNDS.WORK_COMPLETE);
+        showNotification("Focus Session Done", "Session completed successfully.");
+        return;
+      }
+
       toast({ title: "Focus Complete!", description: "Time for a break." });
       showNotification("Focus Session Done", "Time to step away and recharge.");
       playSfx(SOUNDS.WORK_COMPLETE);
@@ -141,7 +158,7 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
       setRemaining(workMinutes * 60);
       playSfx(SOUNDS.WORK_START);
     }
-  }, [mode, isLoopMode, workMinutes, breakMinutes, totalElapsedFocus, totalGoalMinutes, playSfx, showNotification]);
+  }, [mode, isFocusMode, isLoopMode, workMinutes, breakMinutes, totalElapsedFocus, totalGoalMinutes, playSfx, showNotification]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -177,8 +194,9 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
   const handleReset = () => {
     setIsActive(false);
     setIsCountingUp(false);
-    setRemaining(currentTotal);
+    setRemaining(workMinutes * 60);
     setTotalElapsedFocus(0);
+    setMode('work');
   };
 
   const formatTime = (seconds: number) => {
@@ -232,19 +250,18 @@ export function FocusTimer({ isFocusMode, onToggleFocusMode }: FocusTimerProps) 
               <Switch id="loop-toggle" checked={isLoopMode} onCheckedChange={setIsLoopMode} className="scale-[0.9]" />
             </div>
 
-            <div className={`grid ${isLoopMode ? 'grid-cols-3' : 'grid-cols-2'} gap-4 transition-all duration-500`}>
+            <div className={`grid ${isLoopMode ? 'grid-cols-2' : 'grid-cols-1'} gap-4 transition-all duration-500`}>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Focus</Label>
-                <Input type="number" value={workMinutes} onChange={(e) => { const v = Math.max(1, parseInt(e.target.value) || 1); setWorkMinutes(v); if(mode==='work') setRemaining(v*60); }} className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm" />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Break</Label>
-                <Input type="number" value={breakMinutes} onChange={(e) => { const v = Math.max(1, parseInt(e.target.value) || 1); setBreakMinutes(v); if(mode==='break') setRemaining(v*60); }} className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm" />
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Focus Duration (Mins)</Label>
+                <div className="relative group">
+                   <Target className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary pt-[1px]" />
+                   <Input type="number" value={workMinutes} onChange={(e) => { const v = Math.max(1, parseInt(e.target.value) || 1); setWorkMinutes(v); if(mode==='work') setRemaining(v*60); }} className="bg-muted/40 border-2 font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pl-10 pt-[5px]" />
+                </div>
               </div>
               {isLoopMode && (
                 <div className="space-y-1.5 animate-in slide-in-from-right-2 fade-in">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Goal</Label>
-                  <Input type="number" value={totalGoalMinutes} onChange={(e) => setTotalGoalMinutes(Math.max(1, parseInt(e.target.value) || 1))} className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm" />
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Total Goal (Mins)</Label>
+                  <Input type="number" value={totalGoalMinutes} onChange={(e) => setTotalGoalMinutes(Math.max(1, parseInt(e.target.value) || 1))} className="bg-primary/5 border-2 border-primary/20 text-primary font-black text-center h-12 rounded-xl text-base focus-visible:ring-1 focus-visible:ring-primary shadow-sm pt-[5px]" />
                 </div>
               )}
             </div>

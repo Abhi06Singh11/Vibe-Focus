@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music, Clock as ClockIcon, Bell } from "lucide-react";
+import { Settings as SettingsIcon, Moon, Sun, RotateCcw, Volume2, Music, Clock as ClockIcon, Bell, Coffee } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
@@ -35,6 +35,7 @@ export interface Preferences {
   fontFamily: string;
   fontSize: number;
   clockDisplay: 'time' | 'date' | 'dateTime';
+  breakMinutes: number;
 }
 
 const DEFAULT_PREFS: Preferences = {
@@ -51,6 +52,7 @@ const DEFAULT_PREFS: Preferences = {
   fontFamily: "Inter",
   fontSize: 100,
   clockDisplay: 'time',
+  breakMinutes: 5,
 };
 
 const FONT_OPTIONS = [
@@ -309,6 +311,24 @@ export function Settings() {
                           checked={prefs.showNotifications} 
                           onCheckedChange={(val) => updatePref('showNotifications', val)} 
                         />
+                      </div>
+                      <Separator className="bg-border/50" />
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Coffee className="h-4 w-4 text-muted-foreground" />
+                          <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Break Duration (Focus Mode Only)</Label>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <Slider 
+                            value={[prefs.breakMinutes]} 
+                            onValueChange={([val]) => updatePref('breakMinutes', val)} 
+                            min={1} 
+                            max={30} 
+                            step={1}
+                            className="flex-1"
+                          />
+                          <span className="w-12 text-center font-black text-primary text-sm">{prefs.breakMinutes}m</span>
+                        </div>
                       </div>
                       <Separator className="bg-border/50" />
                       <div className="space-y-2">
