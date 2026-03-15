@@ -57,8 +57,8 @@ export function CoffeeSupport() {
     }}>
       <DialogTrigger asChild>
         <div className="fixed bottom-8 right-8 z-50 group">
-          {/* Circular Text SVG */}
-          <div className={`absolute inset-[-40px] pointer-events-none transition-all duration-1000 ${isTypingComplete ? 'animate-spin-slow' : ''}`}>
+          {/* Circular Text SVG - Consistent Rotation */}
+          <div className={`absolute inset-[-40px] pointer-events-none ${isTypingComplete ? 'animate-spin-slow' : ''}`}>
             <svg viewBox="0 0 160 160" className="w-full h-full overflow-visible">
               <path
                 id="textPath"
