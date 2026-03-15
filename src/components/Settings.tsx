@@ -84,7 +84,7 @@ const PRESET_THEMES = [
   },
   {
     name: "Forest",
-    colors: { primaryColor: "#10b981", bgColor: "#064e3b", textColor: "#ecfdf5", accentColor: "#065f46" }
+    colors: { primaryColor: "#10b981", bgColor: "#f0fdf4", textColor: "#064e3b", accentColor: "#dcfce7" }
   },
   {
     name: "Sunset",
@@ -92,7 +92,7 @@ const PRESET_THEMES = [
   },
   {
     name: "Space",
-    colors: { primaryColor: "#c084fc", bgColor: "#1e1b4b", textColor: "#fafafa", accentColor: "#312e81" }
+    colors: { primaryColor: "#c084fc", bgColor: "#f5f3ff", textColor: "#1e1b4b", accentColor: "#ede9fe" }
   },
   {
     name: "Rose",
@@ -177,46 +177,72 @@ export function Settings() {
 
   const applyTheme = useCallback((p: Preferences) => {
     const root = document.documentElement;
+    const isDark = root.classList.contains('dark');
+    
     const primary = p.primaryColor || DEFAULT_PREFS.primaryColor;
     const bg = p.bgColor || DEFAULT_PREFS.bgColor;
     const text = p.textColor || DEFAULT_PREFS.textColor;
     const accent = p.accentColor || DEFAULT_PREFS.accentColor;
     
-    const isDefaultColors = 
-      primary === DEFAULT_PREFS.primaryColor &&
-      bg === DEFAULT_PREFS.bgColor &&
-      text === DEFAULT_PREFS.textColor &&
-      accent === DEFAULT_PREFS.accentColor;
-
-    if (isDefaultColors) {
-      const propsToClear = [
-        "--primary", "--background", "--foreground", "--accent", 
-        "--card", "--popover", "--card-foreground", "--popover-foreground",
-        "--secondary-foreground", "--muted-foreground", "--secondary",
-        "--muted", "--border", "--input", "--ring"
-      ];
-      propsToClear.forEach(prop => root.style.removeProperty(prop));
-    } else {
-      root.style.setProperty("--primary", hexToHSL(primary));
-      root.style.setProperty("--background", hexToHSL(bg));
-      root.style.setProperty("--foreground", hexToHSL(text));
-      root.style.setProperty("--accent", hexToHSL(accent));
-      root.style.setProperty("--card", hexToHSL(bg));
-      root.style.setProperty("--popover", hexToHSL(bg));
-      root.style.setProperty("--card-foreground", hexToHSL(text));
-      root.style.setProperty("--popover-foreground", hexToHSL(text));
-      root.style.setProperty("--secondary-foreground", hexToHSL(text));
-      root.style.setProperty("--muted-foreground", hexToHSL(text));
-      root.style.setProperty("--secondary", hexToHSL(accent));
-      root.style.setProperty("--muted", hexToHSL(accent));
-      root.style.setProperty("--border", hexToHSL(accent));
-      root.style.setProperty("--input", hexToHSL(accent));
-      root.style.setProperty("--ring", hexToHSL(primary));
-    }
-
+    // Always apply font family and size
     const selectedFont = FONT_OPTIONS.find(f => f.name === p.fontFamily)?.value || DEFAULT_PREFS.fontFamily;
     root.style.setProperty("--font-body", selectedFont);
     root.style.fontSize = `${p.fontSize}%`;
+
+    // Always set Primary and Ring
+    root.style.setProperty("--primary", hexToHSL(primary));
+    root.style.setProperty("--ring", hexToHSL(primary));
+
+    if (isDark) {
+      // In Dark Mode, we force standard dark colors but keep the primary
+      // This ensures presets (which are mostly light-mode) don't break accessibility
+      root.style.setProperty("--background", "222.2 84% 4.9%");
+      root.style.setProperty("--foreground", "210 40% 98%");
+      root.style.setProperty("--card", "222.2 84% 4.9%");
+      root.style.setProperty("--popover", "222.2 84% 4.9%");
+      root.style.setProperty("--card-foreground", "210 40% 98%");
+      root.style.setProperty("--popover-foreground", "210 40% 98%");
+      root.style.setProperty("--secondary", "217.2 32.6% 17.5%");
+      root.style.setProperty("--secondary-foreground", "210 40% 98%");
+      root.style.setProperty("--muted", "217.2 32.6% 17.5%");
+      root.style.setProperty("--muted-foreground", "215 20.2% 70%");
+      root.style.setProperty("--accent", "217.2 32.6% 17.5%");
+      root.style.setProperty("--accent-foreground", "210 40% 98%");
+      root.style.setProperty("--border", "217.2 32.6% 25%");
+      root.style.setProperty("--input", "217.2 32.6% 25%");
+    } else {
+      // In Light Mode, we use the user's color choices
+      const isDefaultColors = 
+        primary === DEFAULT_PREFS.primaryColor &&
+        bg === DEFAULT_PREFS.bgColor &&
+        text === DEFAULT_PREFS.textColor &&
+        accent === DEFAULT_PREFS.accentColor;
+
+      if (isDefaultColors) {
+        // Clear inline styles to let global.css defaults take over
+        const propsToClear = [
+          "--background", "--foreground", "--accent", 
+          "--card", "--popover", "--card-foreground", "--popover-foreground",
+          "--secondary-foreground", "--muted-foreground", "--secondary",
+          "--muted", "--border", "--input"
+        ];
+        propsToClear.forEach(prop => root.style.removeProperty(prop));
+      } else {
+        root.style.setProperty("--background", hexToHSL(bg));
+        root.style.setProperty("--foreground", hexToHSL(text));
+        root.style.setProperty("--accent", hexToHSL(accent));
+        root.style.setProperty("--card", hexToHSL(bg));
+        root.style.setProperty("--popover", hexToHSL(bg));
+        root.style.setProperty("--card-foreground", hexToHSL(text));
+        root.style.setProperty("--popover-foreground", hexToHSL(text));
+        root.style.setProperty("--secondary", hexToHSL(accent));
+        root.style.setProperty("--muted", hexToHSL(accent));
+        root.style.setProperty("--border", hexToHSL(accent));
+        root.style.setProperty("--input", hexToHSL(accent));
+        root.style.setProperty("--secondary-foreground", hexToHSL(text));
+        root.style.setProperty("--muted-foreground", hexToHSL(text));
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -232,14 +258,26 @@ export function Settings() {
       }
     }
     applyTheme(currentPrefs);
+    
+    // Re-apply theme when storage event fires (e.g. from ThemeToggle)
+    const handleSync = () => {
+      const refreshedPrefs = localStorage.getItem("vibeFocusPrefs");
+      if (refreshedPrefs) {
+        applyTheme(JSON.parse(refreshedPrefs));
+      } else {
+        applyTheme(DEFAULT_PREFS);
+      }
+    };
+    window.addEventListener('storage', handleSync);
+    return () => window.removeEventListener('storage', handleSync);
   }, [applyTheme]);
 
   const updatePref = (key: keyof Preferences, value: any) => {
     const newPrefs = { ...prefs, [key]: value };
     setPrefs(newPrefs);
     localStorage.setItem("vibeFocusPrefs", JSON.stringify(newPrefs));
-    window.dispatchEvent(new Event('storage')); 
     applyTheme(newPrefs);
+    window.dispatchEvent(new Event('storage')); 
   };
 
   const applyPreset = (colors: Partial<Preferences>) => {
@@ -247,6 +285,7 @@ export function Settings() {
     setPrefs(newPrefs);
     localStorage.setItem("vibeFocusPrefs", JSON.stringify(newPrefs));
     applyTheme(newPrefs);
+    window.dispatchEvent(new Event('storage'));
   };
 
   const resetDefaults = () => {
@@ -263,7 +302,7 @@ export function Settings() {
           <SettingsIcon className="h-5 w-5" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-[95vw] sm:w-[90vw] md:max-w-[700px] lg:max-w-[800px] h-[90vh] sm:h-[85vh] rounded-[2rem] sm:rounded-[2.5rem] p-0 overflow-hidden border-2 shadow-3xl bg-background flex flex-col">
+      <DialogContent className="w-[95vw] sm:w-[90vw] md:max-w-[700px] lg:max-w-[800px] h-[85vh] sm:h-[80vh] rounded-[2rem] sm:rounded-[2.5rem] p-0 overflow-hidden border-2 shadow-3xl bg-background flex flex-col animate-in fade-in zoom-in-95 duration-300">
         <Tabs defaultValue="general" className="flex-1 flex flex-col min-h-0">
           <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-4 bg-muted/40 border-b-2 shrink-0">
             <DialogHeader>
@@ -364,7 +403,6 @@ export function Settings() {
                     </CardContent>
                   </Card>
                 </section>
-                <div className="h-8" />
               </TabsContent>
 
               <TabsContent value="theme" className="mt-0 space-y-10 animate-in fade-in duration-300 outline-none">
@@ -475,7 +513,7 @@ export function Settings() {
                     </CardContent>
                   </Card>
                 </section>
-                <div className="h-8" />
+                <div className="h-20" />
               </TabsContent>
             </div>
           </ScrollArea>
