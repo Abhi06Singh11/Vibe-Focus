@@ -37,7 +37,7 @@ export function TaskList({ isFocusMode }: TaskListProps) {
           </div>
           {activeTask ? (
             <div className="flex flex-col items-center gap-6">
-              <h3 className="text-4xl font-black tracking-tight leading-tight">{activeTask.title}</h3>
+              <h3 className="text-3xl sm:text-4xl font-black tracking-tight leading-tight">{activeTask.title}</h3>
               <Button 
                 variant="outline" 
                 size="lg" 
@@ -69,15 +69,14 @@ export function TaskList({ isFocusMode }: TaskListProps) {
       </CardHeader>
       <CardContent className="p-8 pt-0 flex-1 flex flex-col gap-6 overflow-hidden">
         <div className="flex items-center gap-3 w-full group">
-          <div className="relative flex-1">
+          <div className="relative flex-1 flex">
             <Input
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
               placeholder="What's Next Goal?"
               onKeyDown={(e) => e.key === 'Enter' && handleAddTask()}
-              className="h-12 w-full text-sm rounded-xl font-bold border-2 bg-muted/30 focus-visible:ring-primary focus-visible:ring-offset-0 focus-visible:border-primary transition-all duration-300 shadow-sm px-4 pr-10 hover:bg-muted/40 pt-[14px] pb-[6px]"
+              className="h-12 w-full text-sm rounded-xl font-bold border-2 bg-muted/30 focus-visible:ring-primary focus-visible:ring-offset-0 focus-visible:border-primary transition-all duration-300 shadow-sm px-4 pr-10 hover:bg-muted/40 flex items-center pt-[5px]"
             />
-            <div className="absolute inset-0 rounded-xl pointer-events-none group-focus-within:ring-2 group-focus-within:ring-primary/20 transition-all duration-300" />
           </div>
           <Button 
             onClick={handleAddTask} 

@@ -177,12 +177,16 @@ export function Settings() {
 
   const applyTheme = useCallback((p: Preferences) => {
     const root = document.documentElement;
+    const primary = p.primaryColor || DEFAULT_PREFS.primaryColor;
+    const bg = p.bgColor || DEFAULT_PREFS.bgColor;
+    const text = p.textColor || DEFAULT_PREFS.textColor;
+    const accent = p.accentColor || DEFAULT_PREFS.accentColor;
     
     const isDefaultColors = 
-      p.primaryColor === DEFAULT_PREFS.primaryColor &&
-      p.bgColor === DEFAULT_PREFS.bgColor &&
-      p.textColor === DEFAULT_PREFS.textColor &&
-      p.accentColor === DEFAULT_PREFS.accentColor;
+      primary === DEFAULT_PREFS.primaryColor &&
+      bg === DEFAULT_PREFS.bgColor &&
+      text === DEFAULT_PREFS.textColor &&
+      accent === DEFAULT_PREFS.accentColor;
 
     if (isDefaultColors) {
       const propsToClear = [
@@ -193,30 +197,21 @@ export function Settings() {
       ];
       propsToClear.forEach(prop => root.style.removeProperty(prop));
     } else {
-      if (p.primaryColor) root.style.setProperty("--primary", hexToHSL(p.primaryColor));
-      if (p.bgColor) root.style.setProperty("--background", hexToHSL(p.bgColor));
-      if (p.textColor) root.style.setProperty("--foreground", hexToHSL(p.textColor));
-      if (p.accentColor) root.style.setProperty("--accent", hexToHSL(p.accentColor));
-      
-      if (p.bgColor) {
-        root.style.setProperty("--card", hexToHSL(p.bgColor));
-        root.style.setProperty("--popover", hexToHSL(p.bgColor));
-      }
-      if (p.textColor) {
-        root.style.setProperty("--card-foreground", hexToHSL(p.textColor));
-        root.style.setProperty("--popover-foreground", hexToHSL(p.textColor));
-        root.style.setProperty("--secondary-foreground", hexToHSL(p.textColor));
-        root.style.setProperty("--muted-foreground", hexToHSL(p.textColor));
-      }
-      if (p.accentColor) {
-        root.style.setProperty("--secondary", hexToHSL(p.accentColor));
-        root.style.setProperty("--muted", hexToHSL(p.accentColor));
-        root.style.setProperty("--border", hexToHSL(p.accentColor));
-        root.style.setProperty("--input", hexToHSL(p.accentColor));
-      }
-      if (p.primaryColor) {
-        root.style.setProperty("--ring", hexToHSL(p.primaryColor));
-      }
+      root.style.setProperty("--primary", hexToHSL(primary));
+      root.style.setProperty("--background", hexToHSL(bg));
+      root.style.setProperty("--foreground", hexToHSL(text));
+      root.style.setProperty("--accent", hexToHSL(accent));
+      root.style.setProperty("--card", hexToHSL(bg));
+      root.style.setProperty("--popover", hexToHSL(bg));
+      root.style.setProperty("--card-foreground", hexToHSL(text));
+      root.style.setProperty("--popover-foreground", hexToHSL(text));
+      root.style.setProperty("--secondary-foreground", hexToHSL(text));
+      root.style.setProperty("--muted-foreground", hexToHSL(text));
+      root.style.setProperty("--secondary", hexToHSL(accent));
+      root.style.setProperty("--muted", hexToHSL(accent));
+      root.style.setProperty("--border", hexToHSL(accent));
+      root.style.setProperty("--input", hexToHSL(accent));
+      root.style.setProperty("--ring", hexToHSL(primary));
     }
 
     const selectedFont = FONT_OPTIONS.find(f => f.name === p.fontFamily)?.value || DEFAULT_PREFS.fontFamily;
@@ -233,7 +228,7 @@ export function Settings() {
         currentPrefs = { ...DEFAULT_PREFS, ...parsed };
         setPrefs(currentPrefs);
       } catch (e) {
-        console.error("Failed to parse prefs", e);
+        // Silent fail
       }
     }
     applyTheme(currentPrefs);
@@ -268,7 +263,7 @@ export function Settings() {
           <SettingsIcon className="h-5 w-5" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-[95vw] sm:w-[90vw] md:max-w-[700px] lg:max-w-[800px] h-[85vh] sm:h-[80vh] rounded-[2rem] sm:rounded-[2.5rem] p-0 overflow-hidden border-2 shadow-3xl bg-background flex flex-col">
+      <DialogContent className="w-[95vw] sm:w-[90vw] md:max-w-[700px] lg:max-w-[800px] h-[90vh] sm:h-[85vh] rounded-[2rem] sm:rounded-[2.5rem] p-0 overflow-hidden border-2 shadow-3xl bg-background flex flex-col">
         <Tabs defaultValue="general" className="flex-1 flex flex-col min-h-0">
           <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-4 bg-muted/40 border-b-2 shrink-0">
             <DialogHeader>
@@ -281,7 +276,7 @@ export function Settings() {
           </div>
 
           <ScrollArea className="flex-1">
-            <div className="px-6 sm:px-8 py-8 space-y-0">
+            <div className="px-6 sm:px-8 py-8">
               <TabsContent value="general" className="mt-0 space-y-10 animate-in fade-in duration-300 outline-none">
                 <section className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
@@ -369,7 +364,7 @@ export function Settings() {
                     </CardContent>
                   </Card>
                 </section>
-                <div className="h-10" /> {/* Extra bottom scroll spacing */}
+                <div className="h-8" />
               </TabsContent>
 
               <TabsContent value="theme" className="mt-0 space-y-10 animate-in fade-in duration-300 outline-none">
@@ -436,7 +431,7 @@ export function Settings() {
                   </div>
                 </section>
 
-                <section className="space-y-4 pb-4">
+                <section className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-1.5 h-4 bg-primary rounded-full" />
                     <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-foreground/80">Custom Colors</h3>
@@ -480,7 +475,7 @@ export function Settings() {
                     </CardContent>
                   </Card>
                 </section>
-                <div className="h-10" /> {/* Extra bottom scroll spacing */}
+                <div className="h-8" />
               </TabsContent>
             </div>
           </ScrollArea>
