@@ -9,11 +9,13 @@ export function Clock() {
     const updateTime = () => {
       const savedPrefs = localStorage.getItem("vibeFocusPrefs");
       let clockDisplay = 'time';
+      let hour12 = false;
       
       if (savedPrefs) {
         try {
           const parsed = JSON.parse(savedPrefs);
           clockDisplay = parsed.clockDisplay || 'time';
+          hour12 = parsed.hour12 ?? false;
         } catch (e) {
           console.error("Failed to parse prefs for clock", e);
         }
@@ -26,7 +28,7 @@ export function Clock() {
         hour: '2-digit', 
         minute: '2-digit', 
         second: '2-digit',
-        hour12: false 
+        hour12: hour12
       });
       
       const dateStr = now.toLocaleDateString([], { 

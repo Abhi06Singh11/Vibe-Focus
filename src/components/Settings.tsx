@@ -36,6 +36,7 @@ export interface Preferences {
   clockDisplay: 'time' | 'date' | 'dateTime';
   breakMinutes: number;
   workMinutes: number;
+  hour12: boolean;
 }
 
 const DEFAULT_PREFS: Preferences = {
@@ -54,6 +55,7 @@ const DEFAULT_PREFS: Preferences = {
   clockDisplay: 'time',
   breakMinutes: 5,
   workMinutes: 25,
+  hour12: false,
 };
 
 const FONT_OPTIONS = [
@@ -369,6 +371,18 @@ export function Settings() {
                           id="browser-notify" 
                           checked={prefs.showNotifications} 
                           onCheckedChange={(val) => updatePref('showNotifications', val)} 
+                        />
+                      </div>
+                      <Separator className="bg-border/50" />
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label htmlFor="hour-format" className="text-sm font-bold">12-Hour Format</Label>
+                          <p className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">Toggle AM/PM or 24-hour time</p>
+                        </div>
+                        <Switch 
+                          id="hour-format" 
+                          checked={prefs.hour12} 
+                          onCheckedChange={(val) => updatePref('hour12', val)} 
                         />
                       </div>
                       <Separator className="bg-border/50" />
