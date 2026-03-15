@@ -1,6 +1,7 @@
+
 "use client"
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Clock } from "@/components/Clock";
 import { FocusTimer } from "@/components/FocusTimer";
 import { Settings, ThemeToggle } from "@/components/Settings";
@@ -13,6 +14,18 @@ import { Preloader } from "@/components/Preloader";
 export default function Home() {
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const headerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const resetHeaderTimer = useCallback(() => {
+    setIsHeaderVisible(true);
+    if (headerTimeoutRef.current) clearTimeout(headerTimeoutRef.current);
+    headerTimeoutRef.current = setTimeout(() => {
+      if (!isFocusMode) {
+        setIsHeaderVisible(false);
+      }
+    }, 4000); // 4 seconds of inactivity
+  }, [isFocusMode]);
 
   useEffect(() => {
     setMounted(true);
@@ -23,8 +36,22 @@ export default function Home() {
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
-  }, []);
+
+    // Header activity tracking
+    const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+    const activityHandler = () => resetHeaderTimer();
+
+    if (!isFocusMode) {
+      events.forEach(e => window.addEventListener(e, activityHandler));
+      resetHeaderTimer();
+    }
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      events.forEach(e => window.removeEventListener(e, activityHandler));
+      if (headerTimeoutRef.current) clearTimeout(headerTimeoutRef.current);
+    };
+  }, [isFocusMode, resetHeaderTimer]);
 
   const toggleFocusMode = async () => {
     if (!isFocusMode) {
@@ -48,9 +75,9 @@ export default function Home() {
     <div className="min-h-screen flex flex-col bg-background selection:bg-primary/30 transition-colors duration-1000 ease-in-out">
       <Preloader />
       
-      {/* 100% Width Top Header Bar */}
+      {/* 100% Width Fixed Top Header Bar */}
       {!isFocusMode && (
-        <header className="w-full flex items-center justify-between px-8 py-6 border-b-2 bg-card/10 backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-1000">
+        <header className={`fixed top-0 left-0 z-50 w-full flex items-center justify-between px-8 py-6 border-b-2 bg-card/60 backdrop-blur-md transition-transform duration-500 ease-in-out ${isHeaderVisible ? 'translate-y-0' : '-translate-y-full'} animate-in fade-in slide-in-from-top-4 duration-1000`}>
           <div className="flex-1 flex justify-start">
             {/* Area 6: Time/Date Section */}
             <Clock />
@@ -64,7 +91,7 @@ export default function Home() {
         </header>
       )}
 
-      <main className={`flex-1 flex flex-col items-center px-4 md:px-8 transition-all duration-1000 ease-in-out ${isFocusMode ? 'justify-center' : 'py-8'}`}>
+      <main className={`flex-1 flex flex-col items-center px-4 md:px-8 transition-all duration-1000 ease-in-out ${isFocusMode ? 'justify-center' : 'py-8 pt-28'}`}>
         
         <div className={`w-full max-w-[1400px] flex flex-col items-center transition-all duration-1000 ease-in-out ${isFocusMode ? 'justify-center flex-1' : 'gap-10'}`}>
           
