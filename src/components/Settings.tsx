@@ -268,8 +268,8 @@ export function Settings() {
           <SettingsIcon className="h-5 w-5" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-[95vw] sm:w-[90vw] md:max-w-[700px] lg:max-w-[800px] max-h-[90vh] sm:max-h-[85vh] rounded-[2rem] sm:rounded-[2.5rem] p-0 overflow-hidden border-2 shadow-3xl bg-background flex flex-col">
-        <Tabs defaultValue="general" className="w-full h-full flex flex-col overflow-hidden">
+      <DialogContent className="w-[95vw] sm:w-[90vw] md:max-w-[700px] lg:max-w-[800px] h-[85vh] sm:h-[80vh] rounded-[2rem] sm:rounded-[2.5rem] p-0 overflow-hidden border-2 shadow-3xl bg-background flex flex-col">
+        <Tabs defaultValue="general" className="flex-1 flex flex-col min-h-0">
           <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-4 bg-muted/40 border-b-2 shrink-0">
             <DialogHeader>
               <DialogTitle className="font-headline text-2xl sm:text-3xl font-black mb-4">Settings</DialogTitle>
@@ -280,9 +280,9 @@ export function Settings() {
             </TabsList>
           </div>
 
-          <ScrollArea className="flex-1 min-h-0">
-            <div className="px-6 sm:px-8 py-6 space-y-0">
-              <TabsContent value="general" className="mt-0 space-y-8 animate-in fade-in duration-300">
+          <ScrollArea className="flex-1">
+            <div className="px-6 sm:px-8 py-8 space-y-0">
+              <TabsContent value="general" className="mt-0 space-y-10 animate-in fade-in duration-300 outline-none">
                 <section className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-1.5 h-4 bg-primary rounded-full" />
@@ -369,9 +369,10 @@ export function Settings() {
                     </CardContent>
                   </Card>
                 </section>
+                <div className="h-10" /> {/* Extra bottom scroll spacing */}
               </TabsContent>
 
-              <TabsContent value="theme" className="mt-0 space-y-8 animate-in fade-in duration-300">
+              <TabsContent value="theme" className="mt-0 space-y-10 animate-in fade-in duration-300 outline-none">
                 <section className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-1.5 h-4 bg-primary rounded-full" />
@@ -479,6 +480,7 @@ export function Settings() {
                     </CardContent>
                   </Card>
                 </section>
+                <div className="h-10" /> {/* Extra bottom scroll spacing */}
               </TabsContent>
             </div>
           </ScrollArea>
