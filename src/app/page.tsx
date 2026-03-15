@@ -149,7 +149,7 @@ export default function Home() {
           <p className="text-muted-foreground text-[10px] uppercase tracking-[0.5em] font-black opacity-70">
             &copy; {mounted ? new Date().getFullYear() : "2025"} MYBESTGUIDE.IN. ALL RIGHTS RESERVED.
           </p>
-          <p className="text-muted-foreground/50 text-[9px] font-medium tracking-wider">
+          <p className="text-muted-foreground/50 text-[11px] font-medium tracking-wider">
             Website developed by <a href="https://mybestguide.in" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors underline decoration-dotted underline-offset-2 font-bold">mybestguide</a> — Your trusted development service provider.
           </p>
         </footer>
