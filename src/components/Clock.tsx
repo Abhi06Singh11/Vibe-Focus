@@ -9,13 +9,13 @@ export function Clock() {
     const updateTime = () => {
       const savedPrefs = localStorage.getItem("vibeFocusPrefs");
       let clockDisplay = 'time';
-      let hour12 = false;
+      let hour12 = true;
       
       if (savedPrefs) {
         try {
           const parsed = JSON.parse(savedPrefs);
           clockDisplay = parsed.clockDisplay || 'time';
-          hour12 = parsed.hour12 ?? false;
+          hour12 = parsed.hour12 ?? true;
         } catch (e) {
           console.error("Failed to parse prefs for clock", e);
         }

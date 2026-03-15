@@ -55,7 +55,7 @@ const DEFAULT_PREFS: Preferences = {
   clockDisplay: 'time',
   breakMinutes: 5,
   workMinutes: 25,
-  hour12: false,
+  hour12: true,
 };
 
 const FONT_OPTIONS = [
